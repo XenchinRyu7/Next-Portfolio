@@ -113,7 +113,7 @@ const otherParagraphs = paragraphs.slice(1);
       <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--mute)] mb-8">
         Captured Gallery ({item.images.length} photos)
       </p>
-      <ProjectGallery client:load images={item.images} title={item.title} />
+      <ProjectGallery client:idle images={item.images} title={item.title} />
     </div>
   </section>
 </Layout>

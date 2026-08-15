@@ -28,6 +28,6 @@ const sortedItems = [...items].sort((a, b) => a.date.localeCompare(b.date));
   </section>
 
   <section class="mx-auto mt-16 max-w-[1400px] px-5 md:px-10">
-    <GalleryList client:load initialItems={sortedItems} />
+    <GalleryList client:idle initialItems={sortedItems} />
   </section>
 </Layout>

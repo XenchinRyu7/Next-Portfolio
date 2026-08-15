@@ -123,7 +123,7 @@ function formatStatus(status?: Project["status"]) {
 
   {images.length > 0 && (
     <section class="mx-auto mt-14 max-w-[1400px] px-5 md:px-10">
-      <ProjectGallery client:load images={images} title={project.title} />
+      <ProjectGallery client:idle images={images} title={project.title} />
     </section>
   )}
 

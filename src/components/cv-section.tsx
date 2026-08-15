@@ -56,13 +56,13 @@ export default function CVSection() {
                 Curriculum Vitae
               </h4>
               <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink)]/50">
-                PDF &bull; 84 KB
+                PDF &bull; 82 KB
               </p>
             </div>
 
             <div className="mt-10 grid grid-cols-2 gap-3 border-t border-[var(--ink)]/10 pt-6">
               <a
-                href="/files/Saeful_Rohman_Curriculum_Vitae.pdf"
+                href="/files/Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--bone)] py-3 font-mono text-[10px] uppercase tracking-[0.2em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--bone)]"
@@ -70,8 +70,8 @@ export default function CVSection() {
                 View
               </a>
               <a
-                href="/files/Saeful_Rohman_Curriculum_Vitae.pdf"
-                download="Saeful_Rohman_Curriculum_Vitae.pdf"
+                href="/files/Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
+                download="Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
                 className="flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--bone)] transition-all duration-300 hover:bg-[var(--acid)] hover:text-[var(--ink)] group-hover:-translate-y-0.5"
               >
                 <FiDownload className="h-3.5 w-3.5" />
