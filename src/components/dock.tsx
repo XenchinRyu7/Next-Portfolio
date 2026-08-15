@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
 import { FiHome, FiBriefcase, FiImage, FiAward, FiUser, FiMail, FiTerminal } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import { motion, useMotionValue, useSpring, useTransform, MotionValue } from "framer-motion";
 
 type DockItem = {
   icon: IconType;
@@ -24,28 +23,99 @@ const items: DockItem[] = [
   { icon: FiTerminal, label: "Terminal", href: "#terminal" },
 ];
 
+const BASE_SIZE = 40;
+const BASE_SIZE_MOBILE = 32;
+/** Icons within this horizontal distance (px) of the cursor start growing. */
+const MAGNIFY_RANGE = 150;
+/** Largest icon is BASE_SIZE * MAGNIFY_FACTOR. */
+const MAGNIFY_FACTOR = 1.45;
+/** Max vertical lift (px) applied to the icon nearest the cursor. */
+const MAX_LIFT = 8;
+/**
+ * Exponential smoothing rate (1/s), applied frame-rate-independently.
+ * Tuned to feel like the previous framer-motion spring
+ * (mass 0.1, stiffness 200, damping 15): fast, smooth, no overshoot.
+ */
+const SMOOTHING = 14;
+
+type IconState = {
+  el: HTMLDivElement | null;
+  size: number;
+  lift: number;
+};
+
 export default function Dock() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mouseX = useMotionValue(Infinity);
-  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const statesRef = useRef<IconState[]>(
+    items.map(() => ({ el: null, size: BASE_SIZE, lift: 0 }))
+  );
+  const mouseXRef = useRef<number>(Infinity);
+  const isMobileRef = useRef(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 768;
+      isMobileRef.current = mobile;
+      setIsMobile(mobile);
+    };
     checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  const baseSize = isMobile ? 32 : 40;
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      const mx = mouseXRef.current;
+      const base = isMobileRef.current ? BASE_SIZE_MOBILE : BASE_SIZE;
+      const maxSize = base * MAGNIFY_FACTOR;
+      const k = 1 - Math.exp(-SMOOTHING * dt);
+      const mobile = isMobileRef.current;
+
+      for (const state of statesRef.current) {
+        if (!state.el) continue;
+
+        const rect = state.el.getBoundingClientRect();
+        const abs = Math.abs(mx - (rect.left + rect.width / 2));
+
+        let targetSize = base;
+        let targetLift = 0;
+        if (mx !== Infinity && abs < MAGNIFY_RANGE) {
+          const t = 1 - abs / MAGNIFY_RANGE;
+          targetSize = base + (maxSize - base) * t;
+          targetLift = MAX_LIFT * t;
+        }
+
+        state.size += (targetSize - state.size) * k;
+        state.lift += (targetLift - state.lift) * k;
+
+        state.el.style.width = `${state.size}px`;
+        state.el.style.height = `${state.size}px`;
+        state.el.style.marginBottom = mobile ? "0px" : `${state.lift}px`;
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   return (
     <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 pointer-events-none max-w-[95vw] w-fit flex justify-center">
-      <motion.div
+      <div
         ref={containerRef}
-        onMouseMove={(e) => mouseX.set(e.clientX)}
+        onMouseMove={(e) => {
+          mouseXRef.current = e.clientX;
+        }}
         onMouseLeave={() => {
-          mouseX.set(Infinity);
+          mouseXRef.current = Infinity;
           setHoveredIdx(null);
         }}
         className="pointer-events-auto flex flex-wrap md:flex-nowrap items-center justify-center md:items-end gap-2 md:gap-3 rounded-2xl border border-[var(--ink)]/10 bg-[var(--bone)]/70 px-3 py-2 md:px-4 md:py-3 shadow-[0_20px_50px_rgba(0,0,0,0.15)] backdrop-blur-md transition-all duration-300 w-fit max-w-[90vw]"
@@ -56,14 +126,12 @@ export default function Dock() {
             key={item.label}
             item={item}
             idx={idx}
-            mouseX={mouseX}
+            state={statesRef.current[idx]}
             hoveredIdx={hoveredIdx}
             setHoveredIdx={setHoveredIdx}
-            isMobile={isMobile}
-            baseSize={baseSize}
           />
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -71,41 +139,17 @@ export default function Dock() {
 function DockIcon({
   item,
   idx,
-  mouseX,
+  state,
   hoveredIdx,
   setHoveredIdx,
-  isMobile,
-  baseSize,
 }: {
   item: DockItem;
   idx: number;
-  mouseX: MotionValue<number>;
+  state: IconState;
   hoveredIdx: number | null;
   setHoveredIdx: (idx: number | null) => void;
-  isMobile: boolean;
-  baseSize: number;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  
-  const distance = useTransform(mouseX, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-    return val - bounds.x - bounds.width / 2;
-  });
-
-  const sizeTransform = useTransform(distance, [-150, 0, 150], [baseSize, baseSize * 1.45, baseSize]);
-  const size = useSpring(sizeTransform, {
-    mass: 0.1,
-    stiffness: 200,
-    damping: 15,
-  });
-
-  const marginTransform = useTransform(distance, [-150, 0, 150], [0, 8, 0]);
-  const marginBottom = useSpring(marginTransform, {
-    mass: 0.1,
-    stiffness: 200,
-    damping: 15,
-  });
 
   const Icon = item.icon;
   const isExternal = item.href.startsWith("http");
@@ -137,16 +181,22 @@ function DockIcon({
       : "bg-[var(--bone)] border-[var(--ink)]/15 text-[var(--ink)]/75 hover:bg-[var(--acid)] hover:border-[var(--ink)]"
   );
 
+  const boxProps = {
+    onMouseEnter: () => setHoveredIdx(idx),
+    ref: (el: HTMLDivElement | null) => {
+      state.el = el;
+      if (el) {
+        el.style.width = `${state.size}px`;
+        el.style.height = `${state.size}px`;
+        el.style.marginBottom = "0px";
+      }
+    },
+  };
+
   if (isTerminal) {
     return (
-      <motion.div
-        ref={ref}
-        onMouseEnter={() => setHoveredIdx(idx)}
-        style={{
-          width: size,
-          height: size,
-          marginBottom: isMobile ? 0 : marginBottom,
-        }}
+      <div
+        {...boxProps}
         className="flex items-end justify-center"
       >
         <button
@@ -158,19 +208,13 @@ function DockIcon({
         >
           {innerContent}
         </button>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <motion.div
-      ref={ref}
-      onMouseEnter={() => setHoveredIdx(idx)}
-      style={{
-        width: size,
-        height: size,
-        marginBottom: isMobile ? 0 : marginBottom,
-      }}
+    <div
+      {...boxProps}
       className="flex items-end justify-center"
     >
       <Link
@@ -181,6 +225,6 @@ function DockIcon({
       >
         {innerContent}
       </Link>
-    </motion.div>
+    </div>
   );
 }

@@ -65,14 +65,14 @@ const {
     </style>
   </head>
   <body class="antialiased selection:bg-[var(--ink)] selection:text-[var(--acid)]">
-    <SmoothScroll client:load />
-    <Cursor client:load />
-    <Nav client:load />
+    <SmoothScroll client:idle />
+    <Cursor client:idle />
+    <Nav client:idle />
     <main class="relative pb-8 md:pb-32">
       <slot />
     </main>
     <Footer />
-    <Dock client:load />
-    <TerminalPopup client:load />
+    <Dock client:idle />
+    <TerminalPopup client:idle />
   </body>
 </html>
