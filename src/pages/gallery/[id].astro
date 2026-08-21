@@ -5,13 +5,6 @@ import { getGalleryItem, getGalleryItems } from "@/lib/gallery-api";
 import ProjectGallery from "@/components/project-gallery";
 import MistTitle from "@/components/mist-title";
 
-export async function getStaticPaths() {
-  const items = await getGalleryItems({ limit: 100 });
-  return items.map((item) => ({
-    params: { id: item.id },
-  }));
-}
-
 const { id } = Astro.params;
 const item = await getGalleryItem(id);
 

@@ -12,13 +12,6 @@ import {
   formatTimeline,
 } from "@/lib/project-api";
 
-export async function getStaticPaths() {
-  const projects = await getShowcaseProjects();
-  return projects.map((p) => ({
-    params: { slug: p.slug },
-  }));
-}
-
 const { slug } = Astro.params;
 const project = await getShowcaseProject(slug);
 

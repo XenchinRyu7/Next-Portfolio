@@ -2,11 +2,14 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
+import vercel from "@astrojs/vercel";
 import path from "path";
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://www.saefulrohman.dev",
+  output: "server",
+  adapter: vercel(),
   integrations: [
     react(),
     tailwind({
