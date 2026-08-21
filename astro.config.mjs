@@ -18,6 +18,9 @@ export default defineConfig({
     sitemap(),
   ],
   vite: {
+    ssr: {
+      noExternal: ["gsap"],
+    },
     resolve: {
       alias: {
         "next/link": path.resolve("./src/shims/next-link.tsx"),
