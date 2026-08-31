@@ -57,7 +57,7 @@ export default function Footer() {
             <ul className="mt-6 space-y-3 text-lg">
               <li>
                 <a
-                  href="https://github.com/timetravell7"
+                  href="https://github.com/XenchinRyu7"
                   target="_blank"
                   rel="noreferrer"
                   className="hover:text-[var(--acid)]"
