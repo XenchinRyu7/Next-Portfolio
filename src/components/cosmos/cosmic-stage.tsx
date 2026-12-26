@@ -16,12 +16,10 @@ import {
   starVertex,
 } from "./shaders";
 import {
-  CHAPTERS,
   cosmicState,
   GALAXY_CENTERS,
   GALAXY_EULERS,
   GALAXY_TINTS,
-  subscribeChapter,
 } from "./story-state";
 
 function eulerToMat3([rx, ry, rz]: [number, number, number]): THREE.Matrix3 {
@@ -63,13 +61,8 @@ function buildBackgroundStars(count: number): THREE.BufferGeometry {
 
 export default function CosmicStage() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const [activeChapter, setActiveChapterState] = useState(0);
   const [paused, setPaused] = useState(false);
   const [webglSupported, setWebglSupported] = useState(true);
-
-  useEffect(() => {
-    return subscribeChapter((idx) => setActiveChapterState(idx));
-  }, []);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -393,8 +386,6 @@ export default function CosmicStage() {
     setPaused(next);
   };
 
-  const currentMeta = CHAPTERS[activeChapter] || CHAPTERS[0];
-
   return (
     <>
       {/* Persistent Fixed Full-Viewport Three.js Canvas */}
@@ -408,7 +399,7 @@ export default function CosmicStage() {
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 65% 45%, rgba(147,197,253,0.16) 0%, rgba(4,5,7,0.96) 58%)",
+                "radial-gradient(circle at 50% 38%, rgba(147,197,253,0.16) 0%, rgba(4,5,7,0.96) 58%)",
             }}
           />
         )}
@@ -422,74 +413,30 @@ export default function CosmicStage() {
         />
       </div>
 
-      {/* Unified Full-Width Bottom HUD Bar (Telemetry + Chapter Jump Pills + Pause 3D) */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-3 z-30 flex w-full items-center justify-between gap-3 px-5 md:bottom-4 md:px-10 xl:px-14">
-        {/* Left: Active Chapter Telemetry */}
-        <div className="hidden items-center gap-2.5 rounded-full border border-white/12 bg-[#040507]/82 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md sm:inline-flex">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-[#93C5FD]"
-          />
-          <span>
-            CH.{currentMeta.code} {currentMeta.label}
-          </span>
-          <span className="hidden text-white/20 xl:inline">|</span>
-          <span className="hidden text-[#8F9BB0] xl:inline">
-            {currentMeta.coordinate}
-          </span>
-        </div>
-
-        {/* Center: Compact Chapter Navigation Pills (no side-rail collision with full-width sections!) */}
-        <nav
-          aria-label="Story chapters"
-          className="pointer-events-auto hidden items-center gap-1 rounded-full border border-white/12 bg-[#040507]/82 px-2 py-1 backdrop-blur-md lg:flex"
-        >
-          {CHAPTERS.map((ch) => {
-            const active = ch.index === activeChapter;
-            return (
-              <a
-                key={ch.id}
-                href={`#${ch.id}`}
-                aria-current={active ? "location" : undefined}
-                title={`${ch.code} · ${ch.label}`}
-                className={`rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-150 ${
-                  active
-                    ? "bg-[#93C5FD] font-medium text-[#040507]"
-                    : "text-[#8F9BB0] hover:bg-white/[0.06] hover:text-[#F5F7FA]"
-                }`}
-              >
-                {ch.code}
-                <span className="hidden 2xl:inline"> &middot; {ch.label}</span>
-              </a>
-            );
-          })}
-        </nav>
-
-        {/* Right: Pause / Play 3D Control */}
-        <button
-          type="button"
-          onClick={togglePause}
-          aria-pressed={paused}
-          aria-label={
-            paused
-              ? "Resume 3D cosmos simulation"
-              : "Pause 3D cosmos simulation"
-          }
-          className="pressable pointer-events-auto ml-auto inline-flex min-h-[38px] items-center gap-2 rounded-full border border-white/15 bg-[#040507]/85 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] backdrop-blur-md hover:border-[#93C5FD]/60 sm:ml-0"
-        >
-          {paused ? (
-            <>
-              <FiPlay className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-              <span>Play 3D</span>
-            </>
-          ) : (
-            <>
-              <FiPause className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-              <span>Pause 3D</span>
-            </>
-          )}
-        </button>
-      </div>
+      {/* Standalone Bottom-Right Pause / Play 3D Control (no chapter pills) */}
+      <button
+        type="button"
+        onClick={togglePause}
+        aria-pressed={paused}
+        aria-label={
+          paused
+            ? "Resume 3D cosmos simulation"
+            : "Pause 3D cosmos simulation"
+        }
+        className="pressable fixed bottom-4 right-5 z-30 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-[#040507]/82 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] backdrop-blur-md hover:border-[#93C5FD]/60 md:bottom-6 md:right-10"
+      >
+        {paused ? (
+          <>
+            <FiPlay className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
+            <span>Play 3D</span>
+          </>
+        ) : (
+          <>
+            <FiPause className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
+            <span>Pause 3D</span>
+          </>
+        )}
+      </button>
     </>
   );
 }

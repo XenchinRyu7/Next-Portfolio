@@ -8,7 +8,7 @@ import { FiMenu, FiTerminal, FiX } from "react-icons/fi";
 import CosmicEmblem from "@/components/cosmic-emblem";
 
 const navLinks = [
-  { label: "Story", href: "/" },
+  { label: "Home", href: "/" },
   { label: "Work", href: "/work" },
   { label: "Gallery", href: "/gallery" },
   { label: "Credentials", href: "/certificates" },

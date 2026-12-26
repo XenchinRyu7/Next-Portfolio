@@ -9,6 +9,7 @@ import {
   FiInbox,
 } from "react-icons/fi";
 import type { Certificate } from "@/lib/certificate-api";
+import CosmicCard from "@/components/cosmos/cosmic-card";
 
 export default function CertificatesList({
   initialItems,
@@ -41,7 +42,7 @@ export default function CertificatesList({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search certificates by title or issuer..."
-          className="min-h-[46px] w-full rounded-full border border-white/15 bg-[#0A0D14] py-3 pl-11 pr-16 text-sm text-[#F5F7FA] placeholder:text-[#8F9BB0]/70 focus:border-[#93C5FD] focus:outline-none"
+          className="cosmic-panel min-h-[46px] w-full rounded-full py-3 pl-11 pr-16 text-sm text-[#F5F7FA] placeholder:text-[#8F9BB0]/70 focus:border-[#93C5FD] focus:outline-none"
         />
         {search && (
           <button
@@ -55,7 +56,7 @@ export default function CertificatesList({
       </div>
 
       {filteredItems.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#0A0D14] py-16 text-center">
+        <div className="cosmic-panel flex flex-col items-center justify-center rounded-2xl border-dashed py-16 text-center">
           <FiInbox className="mb-4 h-9 w-9 text-[#8F9BB0]" aria-hidden="true" />
           <p className="text-base text-[#C7D0DF]">
             No certificates match &ldquo;{search}&rdquo;.
@@ -69,11 +70,16 @@ export default function CertificatesList({
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          data-card-grid
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:gap-6"
+        >
           {filteredItems.map((cert) => (
-            <article
+            <CosmicCard
               key={cert.id}
-              className="hover-lift flex min-h-[210px] flex-col justify-between rounded-2xl border border-white/10 bg-[#0A0D14] p-6"
+              as="article"
+              maxTilt={3.8}
+              className="cosmic-panel min-h-[224px] rounded-2xl p-6 md:p-7"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
@@ -81,11 +87,11 @@ export default function CertificatesList({
                     {cert.issuer}
                   </span>
                   <FiAward
-                    className="h-4 w-4 shrink-0 text-[#8F9BB0]"
+                    className="h-4 w-4 shrink-0 text-[#8F9BB0] transition-colors group-hover:text-[#93C5FD]"
                     aria-hidden="true"
                   />
                 </div>
-                <h2 className="mt-3 font-serif text-2xl italic leading-snug text-[#F5F7FA]">
+                <h2 className="mt-3.5 font-serif text-2xl italic leading-snug text-[#F5F7FA] md:text-[26px]">
                   {cert.title}
                 </h2>
               </div>
@@ -124,7 +130,7 @@ export default function CertificatesList({
                   </a>
                 </div>
               </div>
-            </article>
+            </CosmicCard>
           ))}
         </div>
       )}

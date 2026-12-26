@@ -2,7 +2,7 @@ import Link from "next/link";
 import CosmicEmblem from "@/components/cosmic-emblem";
 
 const sitemapLinks = [
-  { label: "Cosmic Story", href: "/" },
+  { label: "Home", href: "/" },
   { label: "Selected Work", href: "/work" },
   { label: "Chronicles", href: "/gallery" },
   { label: "Credentials", href: "/certificates" },

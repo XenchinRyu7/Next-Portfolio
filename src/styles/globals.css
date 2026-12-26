@@ -162,7 +162,41 @@
   }
 }
 
-/* Hover-only elevation gated for fine pointers */
+/* Hover-only elevation & 3D perspective spotlight card gated for fine pointers */
+.cosmic-tilt-card {
+  --mx: 50%;
+  --my: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+
+.cosmic-card-spotlight {
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    rgba(147, 197, 253, 0.13),
+    transparent 70%
+  );
+  transition: opacity 220ms ease-out;
+}
+
+.cosmic-card-border-beam {
+  opacity: 0;
+  padding: 1px;
+  background: radial-gradient(
+    260px circle at var(--mx) var(--my),
+    rgba(147, 197, 253, 0.72),
+    rgba(255, 255, 255, 0.08) 55%,
+    transparent 75%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 220ms ease-out;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
     transition:
@@ -173,6 +207,28 @@
   .hover-lift:hover {
     transform: translateY(-2px);
     border-color: var(--rule-strong);
+  }
+
+  .cosmic-tilt-card {
+    transform: perspective(960px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease-out,
+      box-shadow 260ms ease-out;
+    will-change: transform;
+  }
+
+  .cosmic-tilt-card[data-hovered="true"] {
+    transition:
+      transform 90ms ease-out,
+      border-color 200ms ease-out,
+      box-shadow 240ms ease-out;
+    box-shadow: 0 18px 44px -18px rgba(147, 197, 253, 0.16);
+  }
+
+  .cosmic-tilt-card[data-hovered="true"] .cosmic-card-spotlight,
+  .cosmic-tilt-card[data-hovered="true"] .cosmic-card-border-beam {
+    opacity: 1;
   }
 }
 
@@ -230,7 +286,8 @@
   .animate-bounce {
     animation: none !important;
   }
-  .hover-lift:hover {
-    transform: none;
+  .hover-lift:hover,
+  .cosmic-tilt-card {
+    transform: none !important;
   }
 }

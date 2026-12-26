@@ -1,6 +1,8 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import CVSection from "@/components/cv-section";
+import ScrollReveal from "@/components/scroll-reveal";
+import CosmicCard from "@/components/cosmos/cosmic-card";
 import { skillGroups } from "@/data/skills";
 
 const philosophy = [
@@ -34,61 +36,76 @@ const philosophy = [
   <section class="pt-28 md:pt-36">
     <div class="w-full px-5 md:px-10 xl:px-14">
       <p class="label text-[#93C5FD]">Architect Dossier</p>
-      <h1 class="display-1 mt-4 text-[clamp(3rem,8vw,6.5rem)]">
-        Fullstack engineer,{" "}
-        <span class="not-italic text-[#93C5FD]">AI &amp; game builder.</span>
-      </h1>
+      <ScrollReveal client:load mode="words" stagger={0.045}>
+        <h1 class="display-1 mt-4 text-[clamp(3.2rem,8.5vw,7.2rem)]">
+          Fullstack engineer,{" "}
+          <span class="not-italic text-[#93C5FD]">AI &amp; game builder.</span>
+        </h1>
+      </ScrollReveal>
     </div>
   </section>
 
   <section class="mt-14 grid w-full grid-cols-1 gap-10 px-5 md:grid-cols-12 md:px-10 xl:px-14">
-    <div class="md:col-span-5">
-      <div class="relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-white/10 bg-[#0A0D14]">
+    <div data-card-grid class="space-y-6 md:col-span-5">
+      <CosmicCard
+        client:visible
+        maxTilt={2.8}
+        className="cosmic-panel aspect-[4/5] w-full rounded-3xl"
+      >
         <img
           src="/img/profile_picture.jpeg"
           alt="Portrait of Saeful Rohman"
           width="600"
           height="750"
           fetchpriority="high"
-          class="h-full w-full object-cover"
+          class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
         />
-      </div>
+      </CosmicCard>
 
-      <dl class="mt-6 divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#0A0D14] px-5">
-        <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
-          <dt class="font-mono text-xs text-[#8F9BB0]">Name</dt>
-          <dd class="font-medium text-[#F5F7FA]">Saeful Rohman</dd>
-        </div>
-        <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
-          <dt class="font-mono text-xs text-[#8F9BB0]">Focus</dt>
-          <dd class="text-right font-medium text-[#F5F7FA]">
-            Fullstack, AI &amp; Games
-          </dd>
-        </div>
-        <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
-          <dt class="font-mono text-xs text-[#8F9BB0]">Based</dt>
-          <dd class="font-medium text-[#F5F7FA]">Indonesia (UTC+7)</dd>
-        </div>
-        <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
-          <dt class="font-mono text-xs text-[#8F9BB0]">Languages</dt>
-          <dd class="font-medium text-[#F5F7FA]">Indonesian, English</dd>
-        </div>
-        <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
-          <dt class="font-mono text-xs text-[#8F9BB0]">Email</dt>
-          <dd>
-            <a
-              href="mailto:work@saefulrohman.dev"
-              class="font-mono text-xs text-[#93C5FD] hover:underline"
-            >
-              work@saefulrohman.dev
-            </a>
-          </dd>
-        </div>
-      </dl>
+      <CosmicCard
+        client:visible
+        maxTilt={2.2}
+        className="cosmic-panel rounded-2xl px-6 py-2"
+      >
+        <dl class="divide-y divide-white/10">
+          <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
+            <dt class="font-mono text-xs text-[#8F9BB0]">Name</dt>
+            <dd class="font-medium text-[#F5F7FA]">Saeful Rohman</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
+            <dt class="font-mono text-xs text-[#8F9BB0]">Focus</dt>
+            <dd class="text-right font-medium text-[#F5F7FA]">
+              Fullstack, AI &amp; Games
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
+            <dt class="font-mono text-xs text-[#8F9BB0]">Based</dt>
+            <dd class="font-medium text-[#F5F7FA]">Indonesia (UTC+7)</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
+            <dt class="font-mono text-xs text-[#8F9BB0]">Languages</dt>
+            <dd class="font-medium text-[#F5F7FA]">Indonesian, English</dd>
+          </div>
+          <div class="flex items-center justify-between gap-4 py-3.5 text-sm">
+            <dt class="font-mono text-xs text-[#8F9BB0]">Email</dt>
+            <dd>
+              <a
+                href="mailto:work@saefulrohman.dev"
+                class="font-mono text-xs text-[#93C5FD] hover:underline"
+              >
+                work@saefulrohman.dev
+              </a>
+            </dd>
+          </div>
+        </dl>
+      </CosmicCard>
     </div>
 
     <div class="md:col-span-7 md:pl-4">
-      <div class="space-y-5 text-base leading-relaxed text-[#C7D0DF]">
+      <div
+        data-subpage-reveal
+        class="space-y-5 text-base leading-relaxed text-[#C7D0DF] md:text-lg"
+      >
         <p>
           I am a fullstack software engineer with broad experience across game
           development, mobile apps, and AI engineering for autonomous agents. I
@@ -114,14 +131,24 @@ const philosophy = [
 
       <div class="mt-12">
         <h2 class="label text-[#93C5FD]">Operating Principles</h2>
-        <ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul data-card-grid class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {philosophy.map((p) => (
-            <li class="rounded-2xl border border-white/10 bg-[#0A0D14] p-5">
-              <span class="font-mono text-xs text-[#93C5FD]">{p.k}</span>
-              <h3 class="mt-2 font-serif text-2xl italic text-[#F5F7FA]">
-                {p.t}
-              </h3>
-              <p class="mt-2 text-sm leading-relaxed text-[#8F9BB0]">{p.d}</p>
+            <li>
+              <CosmicCard
+                client:visible
+                maxTilt={3.2}
+                className="cosmic-panel h-full rounded-2xl p-6"
+              >
+                <div>
+                  <span class="font-mono text-xs text-[#93C5FD]">{p.k}</span>
+                  <h3 class="mt-2 font-serif text-2xl italic text-[#F5F7FA]">
+                    {p.t}
+                  </h3>
+                  <p class="mt-2 text-sm leading-relaxed text-[#C7D0DF]">
+                    {p.d}
+                  </p>
+                </div>
+              </CosmicCard>
             </li>
           ))}
         </ul>
@@ -129,27 +156,36 @@ const philosophy = [
     </div>
   </section>
 
-  <section class="mt-20 w-full px-5 md:px-10 xl:px-14">
-    <h2 class="display-1 text-4xl md:text-5xl">Four Realms Stack</h2>
-    <div class="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+  <section class="mt-24 w-full px-5 md:px-10 xl:px-14">
+    <ScrollReveal client:visible mode="words" stagger={0.045}>
+      <h2 class="display-1 text-4xl md:text-6xl">
+        Four Realms{" "}
+        <span class="not-italic text-[#93C5FD]">Stack.</span>
+      </h2>
+    </ScrollReveal>
+    <div data-card-grid class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
       {skillGroups.map((g) => (
-        <div class="rounded-2xl border border-white/10 bg-[#0A0D14] p-6">
+        <CosmicCard
+          client:visible
+          maxTilt={2.6}
+          className="cosmic-panel rounded-3xl p-7 md:p-8"
+        >
           <div class="flex items-center justify-between border-b border-white/10 pb-4">
-            <h3 class="font-serif text-2xl italic text-[#F5F7FA]">{g.label}</h3>
+            <h3 class="font-serif text-3xl italic text-[#F5F7FA]">{g.label}</h3>
             <span class="font-mono text-xs text-[#93C5FD]">{g.tag}</span>
           </div>
           <ul class="mt-4 divide-y divide-white/10 text-sm text-[#C7D0DF]">
             {g.items.map((item) => (
-              <li class="flex items-center justify-between py-2.5">
+              <li class="flex items-center justify-between py-3">
                 <span>{item}</span>
                 <span
                   aria-hidden="true"
-                  class="h-1.5 w-1.5 rounded-full bg-[#93C5FD]/75"
+                  class="h-1.5 w-1.5 rounded-full bg-[#93C5FD]/80"
                 />
               </li>
             ))}
           </ul>
-        </div>
+        </CosmicCard>
       ))}
     </div>
   </section>

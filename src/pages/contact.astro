@@ -2,6 +2,8 @@
 import Layout from "@/layouts/Layout.astro";
 import ContactForm from "@/components/contact-form";
 import CVSection from "@/components/cv-section";
+import ScrollReveal from "@/components/scroll-reveal";
+import CosmicCard from "@/components/cosmos/cosmic-card";
 
 const channels = [
   {
@@ -26,11 +28,16 @@ const channels = [
   <section class="pt-28 md:pt-36">
     <div class="w-full px-5 md:px-10 xl:px-14">
       <p class="label text-[#93C5FD]">Open Transmission</p>
-      <h1 class="display-1 mt-4 text-[clamp(3rem,8vw,6.5rem)]">
-        Start a{" "}
-        <span class="not-italic text-[#93C5FD]">conversation.</span>
-      </h1>
-      <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:text-lg">
+      <ScrollReveal client:load mode="words" stagger={0.045}>
+        <h1 class="display-1 mt-4 text-[clamp(3.2rem,8.5vw,7.2rem)]">
+          Start a{" "}
+          <span class="not-italic text-[#93C5FD]">conversation.</span>
+        </h1>
+      </ScrollReveal>
+      <p
+        data-subpage-reveal
+        class="mt-5 max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:text-lg"
+      >
         Share a concise brief covering what you are building, your target
         timeline, and any links. Expect a direct reply within 48 hours.
       </p>
@@ -38,8 +45,12 @@ const channels = [
   </section>
 
   <section class="mt-12 grid w-full grid-cols-1 gap-8 px-5 md:grid-cols-12 md:px-10 xl:px-14">
-    <div class="space-y-5 md:col-span-5">
-      <div class="rounded-2xl border border-white/10 bg-[#0A0D14] p-6">
+    <div data-card-grid class="space-y-5 md:col-span-5">
+      <CosmicCard
+        client:visible
+        maxTilt={2.5}
+        className="cosmic-panel rounded-2xl p-6 md:p-7"
+      >
         <p class="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
           Direct Frequencies
         </p>
@@ -62,9 +73,13 @@ const channels = [
             </div>
           ))}
         </dl>
-      </div>
+      </CosmicCard>
 
-      <div class="rounded-2xl border border-[#93C5FD]/30 bg-[#93C5FD]/10 p-6">
+      <CosmicCard
+        client:visible
+        maxTilt={2.8}
+        className="rounded-2xl border border-[#93C5FD]/30 bg-[#93C5FD]/10 p-6 backdrop-blur-md md:p-7"
+      >
         <p class="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
           Availability
         </p>
@@ -72,10 +87,10 @@ const channels = [
           Accepting select build partnerships and software or AI engineering
           roles.
         </p>
-      </div>
+      </CosmicCard>
     </div>
 
-    <div class="md:col-span-7">
+    <div data-subpage-reveal class="md:col-span-7">
       <ContactForm client:load />
     </div>
   </section>

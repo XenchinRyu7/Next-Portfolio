@@ -3,6 +3,7 @@ import Nav from "@/components/nav";
 import Footer from "@/components/footer";
 import SmoothScroll from "@/components/smooth-scroll";
 import TerminalPopup from "@/components/terminal-popup";
+import SubpageCosmos from "@/components/cosmos/subpage-cosmos";
 import "@/styles/globals.css";
 
 interface Props {
@@ -14,6 +15,8 @@ const {
   title = "Saeful Rohman | Code, Multiverse & Singularity Portfolio",
   description = "Interactive 3D cosmic storytelling portfolio of Saeful Rohman, a fullstack software engineer building web platforms, mobile apps, games, and autonomous AI agents.",
 } = Astro.props;
+
+const isHome = Astro.url.pathname === "/";
 ---
 
 <!doctype html>
@@ -54,7 +57,8 @@ const {
       rel="stylesheet"
     />
 
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- Geometric Singularity/Incursion Emblem Favicon matching Navbar Logo -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <style is:global>
       :root {
@@ -72,6 +76,7 @@ const {
       Skip to main content
     </a>
     <SmoothScroll client:idle />
+    {!isHome && <SubpageCosmos client:only="react" />}
     <Nav client:load />
     <main id="main-content" class="relative z-10">
       <slot />
