@@ -73,17 +73,17 @@ export default function SingularityDeck() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={clsx(
-        "relative flex min-h-[46vh] w-full flex-1 select-none flex-col justify-between rounded-3xl border border-white/15 bg-transparent p-5 transition-colors md:p-7",
+        "relative flex min-h-[62vh] w-full select-none flex-col justify-between rounded-3xl border border-white/15 bg-transparent p-6 transition-colors md:min-h-[68vh] md:p-10",
         dragging
           ? "cursor-grabbing border-[#93C5FD]/70"
           : "cursor-grab hover:border-white/30"
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#C7D0DF]">
-        <span className="rounded-full border border-white/15 bg-[#040507]/80 px-3.5 py-1.5 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#C7D0DF]">
+        <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 backdrop-blur-md">
           Schwarzschild Radius · 2GM / c&sup2;
         </span>
-        <span className="rounded-full border border-white/15 bg-[#040507]/80 px-3.5 py-1.5 text-[#93C5FD] backdrop-blur-md">
+        <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 text-[#93C5FD] backdrop-blur-md">
           {dragging
             ? "Orbiting singularity..."
             : "Drag anywhere inside frame to orbit 3D black hole"}
@@ -92,9 +92,9 @@ export default function SingularityDeck() {
 
       <div
         onPointerDown={(e) => e.stopPropagation()}
-        className="flex flex-wrap items-center justify-between gap-3 pt-6"
+        className="flex flex-wrap items-center justify-between gap-4 pt-8"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {PRESETS.map((preset) => {
             const active = activePreset === preset.id;
             return (
@@ -104,7 +104,7 @@ export default function SingularityDeck() {
                 onClick={() => applyPreset(preset)}
                 aria-pressed={active}
                 className={clsx(
-                  "pressable min-h-[38px] rounded-full border px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.15em] backdrop-blur-md",
+                  "pressable min-h-[42px] rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] backdrop-blur-md",
                   active
                     ? "border-[#93C5FD] bg-[#93C5FD] font-medium text-[#040507]"
                     : "border-white/15 bg-[#040507]/82 text-[#F5F7FA] hover:border-[#93C5FD]/60"
@@ -118,7 +118,7 @@ export default function SingularityDeck() {
 
         <a
           href="#chapter-horizon"
-          className="pressable rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+          className="pressable rounded-full border border-white/15 bg-[#040507]/82 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
         >
           Cross event horizon &darr;
         </a>

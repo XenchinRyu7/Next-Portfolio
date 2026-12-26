@@ -1,83 +1,138 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
 import { journey } from "@/data/journey";
 
 /**
- * Full-width 5-column horizontal Cosmic Timeline (Chapter 01 · Genesis)
- * designed so the entire 2019-Present trajectory fits cleanly inside 1 screen.
+ * Grand full-width vertical scroll-linked Genesis Trajectory (Chapter 01).
+ * Stages flow downward along a central glowing GPU-driven orbital spine.
  */
 export default function GenesisTrajectory() {
-  const [activeIdx, setActiveIdx] = useState<number>(journey.length - 1);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduce) {
+      if (beamRef.current) beamRef.current.style.transform = "scaleY(1)";
+      return;
+    }
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const wrap = wrapRef.current;
+      const beam = beamRef.current;
+      if (!wrap || !beam) return;
+      const rect = wrap.getBoundingClientRect();
+      const total = Math.max(1, rect.height - window.innerHeight * 0.55);
+      const passed = window.innerHeight * 0.52 - rect.top;
+      const ratio = Math.max(0.04, Math.min(1, passed / total));
+      beam.style.transform = `scaleY(${ratio})`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
-    <div className="relative w-full">
-      {/* Horizontal glowing orbital filament (desktop) */}
+    <div ref={wrapRef} className="relative mt-20 w-full md:mt-28">
+      {/* Static vertical filament track */}
       <div
         aria-hidden="true"
-        className="pointer-events-none relative mb-5 hidden h-6 items-center lg:flex"
-      >
-        <div className="h-px w-full bg-gradient-to-r from-white/15 via-[#93C5FD]/70 to-white/15" />
-      </div>
+        className="pointer-events-none absolute bottom-0 left-5 top-0 w-px bg-white/15 md:left-1/2 md:-translate-x-1/2"
+      />
+      {/* GPU scroll-linked active orbital beam */}
+      <div
+        ref={beamRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-5 top-0 w-px origin-top bg-gradient-to-b from-[#93C5FD] via-[#F5F7FA] to-[#93C5FD] will-change-transform md:left-1/2 md:-translate-x-1/2"
+        style={{ transform: "scaleY(0.05)" }}
+      />
 
-      <ol className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+      <ol className="space-y-12 md:space-y-20">
         {journey.map((stage, i) => {
-          const active = i === activeIdx;
+          const isLeft = i % 2 === 0;
           return (
-            <li key={stage.id} className="flex">
-              <button
-                type="button"
-                onClick={() => setActiveIdx(i)}
-                onMouseEnter={() => setActiveIdx(i)}
-                aria-pressed={active}
+            <li
+              key={stage.id}
+              className="relative grid w-full grid-cols-1 pl-14 md:grid-cols-2 md:gap-20 md:pl-0 xl:gap-28"
+            >
+              {/* Central orbital star-node marker */}
+              <div
+                aria-hidden="true"
+                className="absolute left-5 top-9 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border border-[#93C5FD]/80 bg-[#040507] font-mono text-xs text-[#93C5FD] shadow-[0_0_18px_rgba(147,197,253,0.4)] md:left-1/2 md:h-11 md:w-11"
+              >
+                {String(i + 1).padStart(2, "0")}
+              </div>
+
+              {/* Horizontal connector arm on desktop */}
+              <div
+                aria-hidden="true"
                 className={clsx(
-                  "pressable cosmic-panel relative flex w-full flex-col justify-between rounded-2xl p-4 text-left transition-all duration-200 xl:p-5",
-                  active
-                    ? "border-[#93C5FD]/70 bg-[#0C1322]/90 shadow-[0_0_32px_rgba(147,197,253,0.12)]"
-                    : "hover:border-white/25"
+                  "pointer-events-none absolute top-[57px] hidden h-px w-10 bg-[#93C5FD]/40 md:block xl:w-14",
+                  isLeft ? "right-1/2 mr-5" : "left-1/2 ml-5"
+                )}
+              />
+
+              <div
+                className={clsx(
+                  "hover-lift cosmic-panel w-full rounded-3xl p-7 md:p-10 xl:p-12",
+                  isLeft
+                    ? "md:col-start-1 md:text-right"
+                    : "md:col-start-2 md:text-left"
                 )}
               >
-                {/* Top node indicator */}
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={clsx(
-                        "inline-flex h-6 w-6 items-center justify-center rounded-full border font-mono text-[10px]",
-                        active
-                          ? "border-[#93C5FD] bg-[#93C5FD] font-semibold text-[#040507]"
-                          : "border-white/20 bg-white/[0.04] text-[#93C5FD]"
-                      )}
-                    >
-                      0{i + 1}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#8F9BB0]">
-                      {stage.year}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-3 font-serif text-2xl italic leading-tight text-[#F5F7FA]">
-                    {stage.title}
-                  </h3>
-                  <p className="mt-1 font-mono text-[10px] text-[#93C5FD]">
-                    {stage.place}
-                  </p>
-                  <p className="mt-2.5 line-clamp-4 text-xs leading-relaxed text-[#C7D0DF] xl:text-[13px]">
-                    {stage.description}
-                  </p>
+                <div
+                  className={clsx(
+                    "flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.16em]",
+                    isLeft ? "md:justify-end" : "justify-start"
+                  )}
+                >
+                  <span className="text-[#93C5FD]">{stage.tag}</span>
+                  <span className="text-white/25">/</span>
+                  <span className="text-[#8F9BB0]">{stage.year}</span>
                 </div>
 
-                <ul className="mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
+                <h3 className="mt-4 font-serif text-3xl italic leading-[1.02] text-[#F5F7FA] md:text-5xl">
+                  {stage.title}
+                </h3>
+                <p className="mt-2 font-mono text-xs uppercase tracking-[0.12em] text-[#8F9BB0] md:text-sm">
+                  {stage.place}
+                </p>
+                <p className="mt-5 text-base leading-relaxed text-[#C7D0DF] md:text-lg">
+                  {stage.description}
+                </p>
+
+                <ul
+                  className={clsx(
+                    "mt-7 flex flex-wrap gap-2.5",
+                    isLeft ? "md:justify-end" : "justify-start"
+                  )}
+                >
                   {stage.highlights.map((h) => (
                     <li
                       key={h}
-                      className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-[#C7D0DF]"
+                      className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 font-mono text-xs text-[#E2E8F0]"
                     >
                       {h}
                     </li>
                   ))}
                 </ul>
-              </button>
+              </div>
             </li>
           );
         })}

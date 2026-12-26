@@ -30,42 +30,42 @@ const incursionLaws = [
   {
     n: "01",
     title: "Modular Systems",
-    body: "Small pieces with explicit seams so any module can evolve without collapsing the core.",
+    body: "Small pieces with explicit seams so any module can be replaced without the architecture collapsing.",
   },
   {
     n: "02",
     title: "Velocity with Craft",
-    body: "Ship weekly, refine monthly, prune quarterly. Speed is an engineering discipline.",
+    body: "Ship weekly, refine monthly, prune quarterly. Speed is an engineering discipline, not a shortcut.",
   },
   {
     n: "03",
     title: "Architecture First",
-    body: "Schemas, state boundaries, and API contracts pay compounding dividends over time.",
+    body: "Data schemas, state boundaries, and API contracts pay compounding dividends across a product's life.",
   },
   {
     n: "04",
     title: "Autonomy by Default",
-    body: "Encode repeatable workflows into deterministic tools and verifiable agent loops.",
+    body: "When a workflow repeats predictably, encode it into deterministic tools and verifiable agent loops.",
   },
   {
     n: "05",
     title: "Designer's Hands",
-    body: "Typography, space, and motion clarify complex logic before a user even clicks.",
+    body: "Typography, space, and motion clarify complex logic. Interfaces should communicate before a user clicks.",
   },
   {
     n: "06",
-    title: "Own the Loop",
-    body: "Telemetry, hypothesis, experiment, ship. Software matures against real user friction.",
+    title: "Own the Feedback Loop",
+    body: "Telemetry, hypothesis, experiment, ship. Software only matures when measured against real user friction.",
   },
   {
     n: "07",
-    title: "Agents Over Screens",
-    body: "Shift from passive forms to autonomous systems that plan, invoke tools, and act.",
+    title: "Agents Over Static Screens",
+    body: "Software is shifting from passive forms to autonomous systems that plan, invoke tools, and deliver outcomes.",
   },
   {
     n: "08",
     title: "SOLID Foundations",
-    body: "Clean boundaries keep multi-agent and fullstack systems scalable under pressure.",
+    body: "Clean boundaries keep multi-agent and fullstack systems maintainable as complexity scales.",
   },
 ];
 ---
@@ -75,22 +75,21 @@ const incursionLaws = [
   <CosmicStage client:only="react" />
   <StoryController client:only="react" />
 
-  {/* ═══════════════ CHAPTER 00 · THE VOID (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 00 · THE VOID (GRAND FULL-WIDTH HERO) ═══════════════ */}
   <section
     id="chapter-void"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative flex min-h-[100svh] w-full flex-col justify-between px-5 pt-24 pb-24 md:px-10 xl:px-16"
   >
     <div
       aria-hidden="true"
       class="pointer-events-none absolute inset-0 -z-10"
       style={{
         background:
-          "radial-gradient(ellipse 75% 70% at 22% 68%, rgba(4,5,7,0.90) 0%, rgba(4,5,7,0.58) 52%, rgba(4,5,7,0.14) 100%)",
+          "radial-gradient(ellipse 78% 74% at 22% 68%, rgba(4,5,7,0.90) 0%, rgba(4,5,7,0.58) 52%, rgba(4,5,7,0.14) 100%)",
       }}
     />
 
-    {/* Top Widescreen Telemetry Strip */}
-    <div class="flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.2em] text-[#8F9BB0]">
+    <div class="flex w-full flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.2em] text-[#8F9BB0]">
       <span class="text-[#93C5FD]">
         Chapter 00 &middot; The Void &middot; First Executable Rule
       </span>
@@ -99,14 +98,13 @@ const incursionLaws = [
       </span>
     </div>
 
-    {/* Main Widescreen Split Stage */}
-    <div class="my-auto grid w-full grid-cols-1 items-end gap-8 py-8 lg:grid-cols-12">
-      <div class="lg:col-span-7">
-        <h1 class="display-1 text-[clamp(3.6rem,9.2vw,8.4rem)] leading-[0.88] text-[#F5F7FA]">
+    <div class="my-auto grid w-full grid-cols-1 items-end gap-10 py-10 lg:grid-cols-12">
+      <div class="lg:col-span-8">
+        <h1 class="display-1 text-[clamp(4rem,11.5vw,11rem)] leading-[0.86] text-[#F5F7FA]">
           Saeful Rohman.
         </h1>
 
-        <p class="mt-5 max-w-2xl font-serif text-[clamp(1.3rem,2.1vw,1.85rem)] italic leading-[1.3] text-[#E2E8F0]">
+        <p class="mt-6 max-w-3xl font-serif text-[clamp(1.5rem,2.6vw,2.35rem)] italic leading-[1.28] text-[#E2E8F0]">
           Every universe begins as a single line of logic. I engineer where{" "}
           <span class="not-italic text-[#93C5FD]">code</span>,{" "}
           <span class="not-italic text-[#93C5FD]">autonomous agents</span>, and{" "}
@@ -114,53 +112,58 @@ const incursionLaws = [
           converge.
         </p>
 
-        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+        <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:text-lg">
+          Fullstack Software Engineer, AI Agent Architect, Mobile &amp; Game
+          Developer. Scroll to trace the expansion from first syntax to the
+          gravitational singularity.
+        </p>
+
+        <div class="mt-10 flex flex-wrap items-center gap-4">
           <a
             href="#chapter-genesis"
-            class="pressable inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#F5F7FA] px-7 py-3 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD]"
+            class="pressable inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#F5F7FA] px-8 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] text-[#040507] hover:bg-[#93C5FD]"
           >
             Begin cosmic descent
           </a>
           <a
             href="#chapter-horizon"
-            class="pressable cosmic-panel inline-flex min-h-[46px] items-center justify-center rounded-full px-7 py-3 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+            class="pressable cosmic-panel inline-flex min-h-[50px] items-center justify-center rounded-full px-8 py-3.5 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
           >
             Jump to artifacts
           </a>
         </div>
       </div>
 
-      {/* Right-side compact 4-realm coordinate index */}
-      <dl class="cosmic-panel grid grid-cols-2 gap-4 rounded-2xl p-5 sm:grid-cols-4 lg:col-span-5 lg:grid-cols-2">
+      <dl class="cosmic-panel grid grid-cols-2 gap-6 rounded-3xl p-7 sm:grid-cols-4 lg:col-span-4 lg:grid-cols-2 xl:p-8">
         <div>
-          <dt class="font-mono text-[10px] uppercase tracking-wider text-[#93C5FD]">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
             Realm α
           </dt>
-          <dd class="mt-1 text-sm font-medium text-[#F5F7FA]">
+          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
             Mobile Systems
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[10px] uppercase tracking-wider text-[#93C5FD]">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
             Realm β
           </dt>
-          <dd class="mt-1 text-sm font-medium text-[#F5F7FA]">
+          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
             Fullstack Web
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[10px] uppercase tracking-wider text-[#93C5FD]">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
             Realm γ
           </dt>
-          <dd class="mt-1 text-sm font-medium text-[#F5F7FA]">
+          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
             Game Physics
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[10px] uppercase tracking-wider text-[#93C5FD]">
+          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
             Realm δ
           </dt>
-          <dd class="mt-1 text-sm font-medium text-[#F5F7FA]">
+          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
             Autonomous AI
           </dd>
         </div>
@@ -168,116 +171,121 @@ const incursionLaws = [
     </div>
   </section>
 
-  {/* ═══════════════ CHAPTER 01 · GENESIS (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 01 · GENESIS (FULL-WIDTH VERTICAL TRAJECTORY) ═══════════════ */}
   <section
     id="chapter-genesis"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between border-t border-white/10 px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
   >
-    {/* Top Widescreen Header + Collaborator Triplet */}
-    <div class="grid w-full grid-cols-1 items-start gap-6 lg:grid-cols-12">
-      <div class="lg:col-span-5">
+    <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
         <p class="label text-[#93C5FD]">Chapter 01 &middot; Genesis</p>
         <ScrollReveal client:visible mode="words" stagger={0.04}>
-          <h2 class="display-1 mt-3 text-[clamp(2.5rem,5.2vw,4.8rem)] leading-[0.92]">
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
             One spark expands into a{" "}
             <span class="not-italic text-[#93C5FD]">constellation.</span>
           </h2>
         </ScrollReveal>
       </div>
+      <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+        What started as late-night self-taught scripts grew into a connected
+        filament of formal computer science, production deployments, and
+        autonomous agent pipelines.
+      </p>
+    </div>
 
-      <div class="cosmic-panel grid grid-cols-1 divide-y divide-white/10 rounded-2xl sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
-        <div class="p-4 xl:p-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]">
-            01 / Founders
-          </p>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#E2E8F0] xl:text-[13px]">
-            Design, architect, ship, and iterate like a complete product unit.
-          </p>
-        </div>
-        <div class="p-4 xl:p-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]">
-            02 / Teams
-          </p>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#E2E8F0] xl:text-[13px]">
-            Production AI agents and resilient backends, never brittle demos.
-          </p>
-        </div>
-        <div class="p-4 xl:p-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]">
-            03 / Builders
-          </p>
-          <p class="mt-1.5 text-xs leading-relaxed text-[#E2E8F0] xl:text-[13px]">
-            Clean systems, rapid execution, and readable interaction craft.
-          </p>
-        </div>
+    {/* Full-Width 3-Column Collaborator Showcase */}
+    <div class="cosmic-panel mt-16 grid w-full grid-cols-1 divide-y divide-white/10 rounded-3xl md:grid-cols-3 md:divide-x md:divide-y-0">
+      <div class="p-8 md:p-10 xl:p-12">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#93C5FD]">
+          01 / For Founders
+        </p>
+        <p class="mt-4 font-serif text-2xl italic leading-snug text-[#F5F7FA] xl:text-3xl">
+          Who need an engineer able to design, architect, ship, and iterate
+          like a complete product unit.
+        </p>
+      </div>
+      <div class="p-8 md:p-10 xl:p-12">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#93C5FD]">
+          02 / For Engineering Teams
+        </p>
+        <p class="mt-4 font-serif text-2xl italic leading-snug text-[#F5F7FA] xl:text-3xl">
+          Who want production AI agents and resilient backends rather than
+          brittle prototype demos.
+        </p>
+      </div>
+      <div class="p-8 md:p-10 xl:p-12">
+        <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#93C5FD]">
+          03 / For Builders
+        </p>
+        <p class="mt-4 font-serif text-2xl italic leading-snug text-[#F5F7FA] xl:text-3xl">
+          Who treat code as craft and care deeply about clean systems, speed,
+          and readable interfaces.
+        </p>
       </div>
     </div>
 
-    {/* Bottom Full-Width 5-Column Horizontal Trajectory */}
-    <div class="mt-8 w-full">
-      <GenesisTrajectory client:visible />
-    </div>
+    {/* Full-Width Vertical Scroll-Linked Trajectory (High School -> Magang -> AI -> Mastery) */}
+    <GenesisTrajectory client:visible />
   </section>
 
-  {/* ═══════════════ CHAPTER 02 · THE MULTIVERSE (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 02 · THE MULTIVERSE (FULL-WIDTH 4 GALAXIES) ═══════════════ */}
   <section
     id="chapter-multiverse"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between border-t border-white/10 px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
   >
-    <div class="grid w-full grid-cols-1 items-end gap-6 lg:grid-cols-12">
-      <div class="lg:col-span-7">
+    <div class="mb-16 grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
         <p class="label text-[#93C5FD]">Chapter 02 &middot; The Multiverse</p>
         <ScrollReveal client:visible mode="words" stagger={0.04}>
-          <h2 class="display-1 mt-3 text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.92]">
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
             Four parallel{" "}
             <span class="not-italic text-[#93C5FD]">galaxies.</span>
           </h2>
         </ScrollReveal>
       </div>
-      <p class="text-sm leading-relaxed text-[#C7D0DF] lg:col-span-5">
-        Four distinct engineering realms formed in parallel. Select any galaxy
-        below to fly the Three.js 3D camera directly into its spiral arms.
+      <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+        Rather than specializing in a single narrow layer, four distinct
+        engineering realms formed in parallel. Click any galaxy below to pilot
+        the 3D camera directly into its spiral arms.
       </p>
     </div>
 
-    <div class="mt-8 w-full">
-      <MultiverseExplorer client:visible />
-    </div>
+    <MultiverseExplorer client:visible />
   </section>
 
-  {/* ═══════════════ CHAPTER 03 · INCURSION (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 03 · INCURSION (FULL-WIDTH COLLISION) ═══════════════ */}
   <section
     id="chapter-incursion"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between border-t border-white/10 px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
   >
-    <div class="grid w-full grid-cols-1 items-end gap-6 lg:grid-cols-12">
-      <div class="lg:col-span-7">
+    <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
         <p class="label text-[#93C5FD]">Chapter 03 &middot; Incursion</p>
         <ScrollReveal client:visible mode="words" stagger={0.04}>
-          <h2 class="display-1 mt-3 text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.92]">
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
             When deterministic code{" "}
             <span class="not-italic text-[#93C5FD]">collides with agency.</span>
           </h2>
         </ScrollReveal>
       </div>
-      <p class="text-sm leading-relaxed text-[#C7D0DF] lg:col-span-5">
-        An incursion occurs when two universes occupy the same space: classical
-        software engineering meeting autonomous AI agents. Eight laws keep that
-        collision stable.
+      <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+        In cosmic physics, an incursion happens when two universes occupy the
+        same space. In modern software, classical systems architecture now
+        collides directly with autonomous reasoning agents.
       </p>
     </div>
 
-    <div class="mt-8 grid w-full grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-16 grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
       {incursionLaws.map((law) => (
-        <article class="cosmic-panel flex flex-col justify-between rounded-2xl p-4 transition-colors duration-200 hover:border-white/25 xl:p-5">
+        <article class="hover-lift cosmic-panel flex flex-col justify-between rounded-3xl p-7 md:p-9">
           <div>
-            <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#93C5FD]">
+            <span class="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
               LAW {law.n}
             </span>
-            <h3 class="mt-2 font-serif text-2xl italic leading-tight text-[#F5F7FA]">
+            <h3 class="mt-4 font-serif text-3xl italic leading-tight text-[#F5F7FA]">
               {law.title}
             </h3>
-            <p class="mt-1.5 text-xs leading-relaxed text-[#C7D0DF] xl:text-[13px]">
+            <p class="mt-3 text-base leading-relaxed text-[#C7D0DF]">
               {law.body}
             </p>
           </div>
@@ -286,43 +294,43 @@ const incursionLaws = [
     </div>
   </section>
 
-  {/* ═══════════════ CHAPTER 04 · THE SINGULARITY (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 04 · THE SINGULARITY (FULL-WIDTH 3D BLACK HOLE) ═══════════════ */}
   <section
     id="chapter-singularity"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between gap-6 border-t border-white/10 px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
   >
-    <div class="grid w-full grid-cols-1 items-end gap-6 lg:grid-cols-12">
-      <div class="lg:col-span-7">
+    <div class="mb-12 grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
         <p class="label text-[#93C5FD]">Chapter 04 &middot; The Singularity</p>
         <ScrollReveal client:visible mode="words" stagger={0.04}>
-          <h2 class="display-1 mt-3 text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.92]">
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
             Gravity well of{" "}
             <span class="not-italic text-[#93C5FD]">unified craft.</span>
           </h2>
         </ScrollReveal>
       </div>
-      <p class="cosmic-panel rounded-2xl p-4 text-xs leading-relaxed text-[#C7D0DF] xl:text-sm lg:col-span-5">
+      <p class="cosmic-panel rounded-3xl p-6 text-base leading-relaxed text-[#C7D0DF] lg:col-span-4">
         Out of the incursion collapses a single center of gravity: mobile, web,
-        games, and AI fused into one runtime. Drag anywhere in the frame below
-        to orbit the 3D black hole.
+        games, and AI fused into one runtime. Drag inside the observation deck
+        below to orbit the 3D singularity.
       </p>
     </div>
 
     <SingularityDeck client:visible />
   </section>
 
-  {/* ═══════════════ CHAPTER 05 · EVENT HORIZON (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 05 · EVENT HORIZON (FULL-WIDTH ARTIFACTS) ═══════════════ */}
   <section
     id="chapter-horizon"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between gap-6 border-t border-white/10 px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
   >
-    <div class="flex w-full flex-wrap items-end justify-between gap-4">
+    <div class="mb-16 flex w-full flex-wrap items-end justify-between gap-6">
       <div>
         <p class="label text-[#93C5FD]">
           Chapter 05 &middot; Event Horizon &middot; Selected Work
         </p>
         <ScrollReveal client:visible mode="words" stagger={0.04}>
-          <h2 class="display-1 mt-3 text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.92]">
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
             Captured{" "}
             <span class="not-italic text-[#93C5FD]">artifacts.</span>
           </h2>
@@ -330,44 +338,37 @@ const incursionLaws = [
       </div>
       <a
         href="/work"
-        class="pressable cosmic-panel inline-flex min-h-[42px] items-center rounded-full px-6 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+        class="pressable cosmic-panel inline-flex min-h-[48px] items-center rounded-full px-7 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
       >
         Explore full archive ({projects.length})
       </a>
     </div>
 
-    <HorizonArtifacts client:visible projects={projects} />
+    <HorizonArtifacts projects={projects} />
   </section>
 
-  {/* ═══════════════ CHAPTER 06 · BEYOND THE HORIZON (1 FULL-WIDTH SCREEN) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 06 · BEYOND THE HORIZON (FULL-WIDTH FINALE) ═══════════════ */}
   <section
     id="chapter-beyond"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between gap-6 border-t border-white/10 px-5 pt-24 pb-20 md:px-10 xl:px-14"
+    class="relative w-full border-t border-white/10 pt-28 pb-32 md:pt-40 md:pb-44"
   >
-    <div class="flex w-full flex-col justify-between gap-6 lg:flex-row lg:items-end">
-      <div>
-        <p class="label text-[#93C5FD]">Chapter 06 &middot; Beyond the Horizon</p>
-        <ScrollReveal client:visible mode="words" stagger={0.04}>
-          <h2 class="display-1 mt-3 text-[clamp(2.5rem,5.4vw,5rem)] leading-[0.92]">
-            Through the wormhole,{" "}
-            <span class="not-italic text-[#93C5FD]">proof &amp; signal.</span>
-          </h2>
-        </ScrollReveal>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3">
-        <a
-          href="/contact"
-          class="pressable inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#F5F7FA] px-6 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD]"
-        >
-          Send a project brief
-        </a>
-        <a
-          href="/about"
-          class="pressable cosmic-panel inline-flex min-h-[44px] items-center justify-center rounded-full px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
-        >
-          Read full profile
-        </a>
+    <div class="mb-20 w-full px-5 md:mb-28 md:px-10 xl:px-16">
+      <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="label text-[#93C5FD]">
+            Chapter 06 &middot; Beyond the Horizon
+          </p>
+          <ScrollReveal client:visible mode="words" stagger={0.04}>
+            <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+              Through the wormhole,{" "}
+              <span class="not-italic text-[#93C5FD]">proof &amp; signal.</span>
+            </h2>
+          </ScrollReveal>
+        </div>
+        <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+          Real-world speaking sessions, verified engineering certifications,
+          downloadable dossier, and an open frequency for what we build next.
+        </p>
       </div>
     </div>
 
