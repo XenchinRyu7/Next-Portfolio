@@ -179,6 +179,13 @@ void main() {
   float galaxyAlpha = mix(1.0, uFocusGalaxy < -0.5 ? 1.0 : mix(0.36, 1.0, isFocused), w2);
   float formationAlpha = 0.55 * w0 + 0.72 * w1 + 0.88 * w2 + 0.82 * w3 + 0.88 * w4 + 0.85 * w5;
   vAlpha = uDim * twinkle * flash * formationAlpha * galaxyAlpha * mix(1.0, fade5, w5);
+
+  // Early clip: fully faded particles are pushed outside the clip volume so the
+  // GPU never rasterizes their fragments (big fill-rate saving in the wormhole).
+  if (vAlpha < 0.006) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+  }
 }
 `;
 
@@ -197,13 +204,17 @@ void main() {
   disc *= disc;
 
   // Close particles resolve into crisp code glyphs; distant particles glow as stars.
+  // Only near particles pay for a texture fetch; small stars skip it entirely.
   float glyphMix = smoothstep(7.5, 15.5, vSize);
-  float col = mod(vGlyph, 4.0);
-  float row = floor(vGlyph / 4.0);
-  vec2 auv = vec2((col + uv.x) / 4.0, 1.0 - (row + uv.y) / 4.0);
-  float glyph = texture2D(uAtlas, auv).a;
+  float shape = disc;
+  if (glyphMix > 0.01) {
+    float col = mod(vGlyph, 4.0);
+    float row = floor(vGlyph / 4.0);
+    vec2 auv = vec2((col + uv.x) / 4.0, 1.0 - (row + uv.y) / 4.0);
+    shape = mix(disc, texture2D(uAtlas, auv).a, glyphMix);
+  }
 
-  float a = mix(disc, glyph, glyphMix) * vAlpha;
+  float a = shape * vAlpha;
   if (a < 0.004) discard;
   gl_FragColor = vec4(vColor, a);
 }

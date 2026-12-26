@@ -46,7 +46,7 @@ export default function ProjectCard({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040507]/78 via-transparent to-transparent"
           />
-          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#040507]/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C7D0DF] backdrop-blur-sm">
+          <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#05080F]/92 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C7D0DF]">
             {project.kind}
           </span>
         </div>

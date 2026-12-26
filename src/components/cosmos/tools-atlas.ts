@@ -1,25 +1,8 @@
-import React from "react";
-import * as THREE from "three";
-import type { IconType } from "react-icons";
-import {
-  SiAstro,
-  SiClaude,
-  SiDocker,
-  SiGithub,
-  SiGodotengine,
-  SiKubernetes,
-  SiLinux,
-  SiPostgresql,
-  SiPython,
-  SiReact,
-  SiRust,
-  SiSwift,
-} from "react-icons/si";
-import { FaGolang } from "react-icons/fa6";
+import type * as THREE_NS from "three";
+import { TOOL_ICON_PATHS } from "./tool-icon-paths";
 
 export type ToolRelicSpec = {
   name: string;
-  icon: IconType;
   radius: number;
   angle: number;
   inclination: number;
@@ -28,78 +11,34 @@ export type ToolRelicSpec = {
 };
 
 /**
- * 12 unique, unmistakable stack mascots & symbols (1 instance each, zero duplicates):
- * Whale (Docker), Elephant (PostgreSQL), Penguin (Linux), Octocat (GitHub),
- * Gopher (Go), Twin Snakes (Python), Robot (Godot), Swift Bird (Swift),
- * Gear (Rust), Ship Helm (Kubernetes), Atom (React), Rocket (Astro) / Supernova (Claude AI).
+ * 13 unique stack mascots and symbols (1 instance each, zero duplicates).
+ * Order matters: index = atlas cell = position along the wormhole spiral.
  */
 export const TOOL_RELICS: ToolRelicSpec[] = [
-  // Two-arm logarithmic spiral placement around Gargantua + continuous spiral order into the Wormhole
-  { name: "Docker", icon: SiDocker, radius: 2.42, angle: 0.0, inclination: 0.14, size: 0.52, stagger: 0.02 },
-  { name: "PostgreSQL", icon: SiPostgresql, radius: 2.74, angle: 0.68, inclination: -0.16, size: 0.53, stagger: 0.10 },
-  { name: "Linux", icon: SiLinux, radius: 3.06, angle: 1.36, inclination: 0.18, size: 0.53, stagger: 0.18 },
-  { name: "GitHub", icon: SiGithub, radius: 3.38, angle: 2.04, inclination: -0.15, size: 0.50, stagger: 0.26 },
-  { name: "Go Gopher", icon: FaGolang, radius: 3.72, angle: 2.72, inclination: 0.21, size: 0.54, stagger: 0.34 },
-  { name: "Python", icon: SiPython, radius: 4.06, angle: 3.40, inclination: -0.20, size: 0.50, stagger: 0.42 },
-  { name: "Godot", icon: SiGodotengine, radius: 4.40, angle: 4.08, inclination: 0.19, size: 0.50, stagger: 0.50 },
-  { name: "Rust", icon: SiRust, radius: 4.74, angle: 4.76, inclination: -0.22, size: 0.49, stagger: 0.58 },
-  { name: "Kubernetes", icon: SiKubernetes, radius: 5.08, angle: 5.44, inclination: 0.23, size: 0.50, stagger: 0.66 },
-  { name: "React", icon: SiReact, radius: 5.42, angle: 6.12, inclination: -0.19, size: 0.49, stagger: 0.74 },
-  { name: "Swift", icon: SiSwift, radius: 5.76, angle: 6.80, inclination: 0.22, size: 0.48, stagger: 0.82 },
-  { name: "Astro", icon: SiAstro, radius: 6.10, angle: 7.48, inclination: -0.21, size: 0.48, stagger: 0.90 },
-  { name: "Claude AI", icon: SiClaude, radius: 6.44, angle: 8.16, inclination: 0.18, size: 0.48, stagger: 0.98 },
+  { name: "Docker", radius: 2.42, angle: 0.0, inclination: 0.14, size: 0.52, stagger: 0.02 },
+  { name: "PostgreSQL", radius: 2.74, angle: 0.68, inclination: -0.16, size: 0.53, stagger: 0.10 },
+  { name: "Linux", radius: 3.06, angle: 1.36, inclination: 0.18, size: 0.53, stagger: 0.18 },
+  { name: "GitHub", radius: 3.38, angle: 2.04, inclination: -0.15, size: 0.50, stagger: 0.26 },
+  { name: "Go Gopher", radius: 3.72, angle: 2.72, inclination: 0.21, size: 0.54, stagger: 0.34 },
+  { name: "Python", radius: 4.06, angle: 3.40, inclination: -0.20, size: 0.50, stagger: 0.42 },
+  { name: "Godot", radius: 4.40, angle: 4.08, inclination: 0.19, size: 0.50, stagger: 0.50 },
+  { name: "Rust", radius: 4.74, angle: 4.76, inclination: -0.22, size: 0.49, stagger: 0.58 },
+  { name: "Kubernetes", radius: 5.08, angle: 5.44, inclination: 0.23, size: 0.50, stagger: 0.66 },
+  { name: "React", radius: 5.42, angle: 6.12, inclination: -0.19, size: 0.49, stagger: 0.74 },
+  { name: "Swift", radius: 5.76, angle: 6.80, inclination: 0.22, size: 0.48, stagger: 0.82 },
+  { name: "Astro", radius: 6.10, angle: 7.48, inclination: -0.21, size: 0.48, stagger: 0.90 },
+  { name: "Claude AI", radius: 6.44, angle: 8.16, inclination: 0.18, size: 0.48, stagger: 0.98 },
 ];
 
-type ExtractedSvg = {
-  vbX: number;
-  vbY: number;
-  vbW: number;
-  vbH: number;
-  paths: string[];
-};
-
-function collectPaths(node: React.ReactNode, acc: string[]) {
-  if (!node) return;
-  if (Array.isArray(node)) {
-    node.forEach((child) => collectPaths(child, acc));
-    return;
-  }
-  if (React.isValidElement(node)) {
-    const props = node.props as { d?: string; children?: React.ReactNode };
-    if (typeof props.d === "string" && props.d.length > 0) {
-      acc.push(props.d);
-    }
-    if (props.children) {
-      collectPaths(props.children, acc);
-    }
-  }
-}
-
-function extractIconSvg(Icon: IconType): ExtractedSvg {
-  const el = Icon({});
-  const props = (el?.props ?? {}) as {
-    attr?: { viewBox?: string };
-    viewBox?: string;
-    children?: React.ReactNode;
-  };
-  const rawVb = props.attr?.viewBox || props.viewBox || "0 0 24 24";
-  const parts = rawVb
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number);
-  const [vbX = 0, vbY = 0, vbW = 24, vbH = 24] = parts;
-
-  const paths: string[] = [];
-  collectPaths(props.children, paths);
-  return { vbX, vbY, vbW: vbW || 24, vbH: vbH || 24, paths };
-}
-
 /**
- * Renders the unique stack mascots & symbols into a 1024x1024 (4x4)
- * monochrome starlight-silver texture atlas (zero duplicate waves).
+ * Renders the stack icons into a 4x4 monochrome starlight-silver atlas.
+ * 512px (128px per cell) keeps icons crisp at their on-screen size while
+ * using a quarter of the VRAM and raster time of a 1024px atlas.
  */
-export function createToolsAtlas(): THREE.CanvasTexture {
-  const size = 1024;
+export function createToolsAtlas(
+  THREE: typeof THREE_NS,
+  size = 512
+): THREE_NS.CanvasTexture {
   const cells = 4;
   const cell = size / cells;
 
@@ -112,12 +51,11 @@ export function createToolsAtlas(): THREE.CanvasTexture {
     ctx.clearRect(0, 0, size, size);
 
     TOOL_RELICS.slice(0, 16).forEach((tool, idx) => {
+      const icon = TOOL_ICON_PATHS.find((p) => p.name === tool.name);
       const col = idx % cells;
       const row = Math.floor(idx / cells);
-      const x0 = col * cell;
-      const y0 = row * cell;
-      const cx = x0 + cell / 2;
-      const cy = y0 + cell / 2;
+      const cx = col * cell + cell / 2;
+      const cy = row * cell + cell / 2;
 
       const aura = ctx.createRadialGradient(cx, cy, cell * 0.06, cx, cy, cell * 0.42);
       aura.addColorStop(0, "rgba(147, 197, 253, 0.20)");
@@ -128,33 +66,23 @@ export function createToolsAtlas(): THREE.CanvasTexture {
       ctx.arc(cx, cy, cell * 0.42, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.save();
       ctx.strokeStyle = "rgba(191, 219, 254, 0.22)";
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = Math.max(1, cell / 116);
       ctx.beginPath();
       ctx.arc(cx, cy, cell * 0.35, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
 
-      const { vbX, vbY, vbW, vbH, paths } = extractIconSvg(tool.icon);
-      const targetBox = cell * 0.48;
-      const scale = targetBox / Math.max(vbW, vbH);
+      if (!icon) return;
+      const [vbX, vbY, vbW, vbH] = icon.vb;
+      const scale = (cell * 0.48) / Math.max(vbW, vbH);
 
       ctx.save();
-      ctx.translate(
-        cx - (vbW * scale) / 2 - vbX * scale,
-        cy - (vbH * scale) / 2 - vbY * scale
-      );
+      ctx.translate(cx - (vbW * scale) / 2 - vbX * scale, cy - (vbH * scale) / 2 - vbY * scale);
       ctx.scale(scale, scale);
-
       ctx.shadowColor = "rgba(147, 197, 253, 0.85)";
-      ctx.shadowBlur = 14 / scale;
+      ctx.shadowBlur = (cell / 18) / scale;
       ctx.fillStyle = "#FFFFFF";
-
-      for (const d of paths) {
-        const p2d = new Path2D(d);
-        ctx.fill(p2d);
-      }
+      for (const d of icon.paths) ctx.fill(new Path2D(d));
       ctx.restore();
     });
   }

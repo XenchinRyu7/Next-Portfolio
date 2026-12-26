@@ -34,7 +34,7 @@ export default function SubpageCosmos() {
 
     let w = window.innerWidth;
     let h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1 : 1.5);
 
     const resize = () => {
       w = window.innerWidth;
@@ -111,7 +111,7 @@ export default function SubpageCosmos() {
         ctx.fill();
       }
 
-      if (!pausedRef.current) {
+      if (!pausedRef.current && !document.hidden) {
         rafId = requestAnimationFrame(draw);
       } else {
         rafId = 0;
@@ -128,8 +128,19 @@ export default function SubpageCosmos() {
     };
     canvas.addEventListener("subpage-resume", resumeListener);
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else {
+        resumeListener();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("subpage-resume", resumeListener);
@@ -236,7 +247,7 @@ export default function SubpageCosmos() {
             ? "Resume background starfield"
             : "Pause background starfield"
         }
-        className="pressable fixed bottom-4 right-5 z-30 inline-flex min-h-[40px] items-center gap-2 rounded-full border border-white/15 bg-[#040507]/82 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] backdrop-blur-md hover:border-[#93C5FD]/60 md:bottom-6 md:right-10"
+        className="pressable fixed bottom-4 right-5 z-30 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#05080F]/94 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] hover:border-[#93C5FD]/60 md:bottom-6 md:right-10"
       >
         {paused ? (
           <>

@@ -5,7 +5,18 @@ interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   priority?: boolean;
 }
 
-const Image: React.FC<ImageProps> = ({ src, alt, width, height, className, fill, priority, ...props }) => {
+const Image: React.FC<ImageProps> = ({
+  src,
+  alt,
+  width,
+  height,
+  className,
+  fill,
+  priority,
+  loading,
+  decoding,
+  ...props
+}) => {
   const style: React.CSSProperties = fill
     ? {
         position: "absolute",
@@ -25,6 +36,9 @@ const Image: React.FC<ImageProps> = ({ src, alt, width, height, className, fill,
       alt={alt || ""}
       width={width}
       height={height}
+      loading={loading ?? (priority ? "eager" : "lazy")}
+      decoding={decoding ?? "async"}
+      fetchPriority={priority ? "high" : undefined}
       {...props}
       className={className}
       style={{ ...style, ...props.style }}

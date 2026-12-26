@@ -82,6 +82,7 @@ export default function ScrollReveal({
             ease: "power3.out",
             stagger,
             delay,
+            clearProps: "transform,opacity",
             scrollTrigger: { trigger: el, start, once: true },
           });
         }, el);
@@ -108,6 +109,7 @@ export default function ScrollReveal({
             ease: "power3.out",
             stagger,
             delay,
+            clearProps: "transform,opacity",
             scrollTrigger: { trigger: el, start, once: true },
           });
         }, el);

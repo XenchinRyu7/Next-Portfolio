@@ -46,7 +46,7 @@ export default function Nav() {
       className={clsx(
         "fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200",
         scrolled || mobileOpen
-          ? "border-b border-white/10 bg-[#040507]/85 backdrop-blur-md"
+          ? "border-b border-white/10 bg-[#040507]/95 md:bg-[#040507]/85 md:backdrop-blur-md"
           : "border-b border-transparent bg-transparent"
       )}
     >
@@ -131,7 +131,7 @@ export default function Nav() {
         <nav
           id="mobile-nav-drawer"
           aria-label="Mobile navigation"
-          className="border-t border-white/10 bg-[#040507]/98 px-5 py-5 backdrop-blur-lg md:hidden"
+          className="border-t border-white/10 bg-[#040507]/98 px-5 py-5 md:hidden"
         >
           <ul className="flex flex-col gap-1.5">
             {navLinks.map((item) => {

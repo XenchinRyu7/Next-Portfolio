@@ -8,6 +8,9 @@ export default function SmoothScroll() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     if (reduce) return;
+    // Touch devices already have native momentum scrolling; skip Lenis and its
+    // permanent 60fps ticker so phones spend that budget on the 3D scene.
+    if (window.matchMedia?.("(pointer: coarse)").matches) return;
 
     let disposed = false;
     let cleanup: (() => void) | undefined;

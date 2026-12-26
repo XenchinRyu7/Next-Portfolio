@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import clsx from "clsx";
-import { cosmicState } from "./story-state";
+import { cosmicState, wakeCosmos } from "./story-state";
 
 type Preset = {
   id: string;
@@ -33,12 +33,14 @@ export default function SingularityDeck() {
     setActivePreset(preset.id);
     cosmicState.userOrbitYaw = preset.yaw;
     cosmicState.userOrbitPitch = preset.pitch;
+    wakeCosmos();
   };
 
   const toggleSwallow = () => {
     const next = !swallowed;
     setSwallowed(next);
     cosmicState.manualSwallow = next;
+    wakeCosmos();
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -87,10 +89,10 @@ export default function SingularityDeck() {
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#C7D0DF]">
-        <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 backdrop-blur-md">
+        <span className="rounded-full border border-white/15 bg-[#05080F]/92 px-4 py-2">
           13 Stack Relics in Accretion Orbit &middot; Scroll down to swallow
         </span>
-        <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 text-[#93C5FD] backdrop-blur-md">
+        <span className="rounded-full border border-white/15 bg-[#05080F]/92 px-4 py-2 text-[#93C5FD]">
           {dragging
             ? "Orbiting singularity..."
             : "Drag anywhere inside frame to orbit 3D black hole"}
@@ -111,10 +113,10 @@ export default function SingularityDeck() {
                 onClick={() => applyPreset(preset)}
                 aria-pressed={active}
                 className={clsx(
-                  "pressable min-h-[42px] rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] backdrop-blur-md",
+                  "pressable min-h-[44px] rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-[0.15em]",
                   active
                     ? "border-[#93C5FD] bg-[#93C5FD] font-medium text-[#040507]"
-                    : "border-white/15 bg-[#040507]/82 text-[#F5F7FA] hover:border-[#93C5FD]/60"
+                    : "border-white/15 bg-[#05080F]/92 text-[#F5F7FA] hover:border-[#93C5FD]/60"
                 )}
               >
                 {preset.label}
@@ -129,10 +131,10 @@ export default function SingularityDeck() {
             onClick={toggleSwallow}
             aria-pressed={swallowed}
             className={clsx(
-              "pressable min-h-[42px] rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] backdrop-blur-md",
+              "pressable min-h-[44px] rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-[0.15em]",
               swallowed
-                ? "border-[#93C5FD] bg-[#93C5FD]/20 text-[#93C5FD]"
-                : "border-white/15 bg-[#040507]/82 text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#F5F7FA]"
+                ? "border-[#93C5FD] bg-[#0B172A]/95 text-[#93C5FD]"
+                : "border-white/15 bg-[#05080F]/92 text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#F5F7FA]"
             )}
           >
             {swallowed ? "Restore Orbit" : "Pull Into Horizon"}
@@ -140,7 +142,7 @@ export default function SingularityDeck() {
 
           <a
             href="#chapter-horizon"
-            className="pressable inline-flex min-h-[42px] items-center rounded-full border border-white/15 bg-[#040507]/82 px-5 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+            className="pressable inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-[#05080F]/92 px-5 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
           >
             Cross event horizon &darr;
           </a>

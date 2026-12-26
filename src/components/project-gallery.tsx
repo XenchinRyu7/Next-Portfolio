@@ -61,7 +61,7 @@ export default function ProjectGallery({
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-              <span className="rounded-full border border-white/20 bg-[#040507]/80 p-3 text-[#F5F7FA] backdrop-blur-sm">
+              <span className="rounded-full border border-white/20 bg-[#05080F]/92 p-3 text-[#F5F7FA]">
                 <FiMaximize2 className="h-4 w-4" aria-hidden="true" />
               </span>
             </div>

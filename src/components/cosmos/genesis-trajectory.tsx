@@ -21,15 +21,27 @@ export default function GenesisTrajectory() {
       return;
     }
 
+    // Measure wrapper position only on mount/resize; scroll uses cached numbers.
+    let wrapTop = 0;
+    let wrapHeight = 1;
+    let vh = window.innerHeight;
+    const measure = () => {
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      wrapTop = rect.top + window.scrollY;
+      wrapHeight = rect.height;
+      vh = window.innerHeight;
+    };
+
     let rafId = 0;
     const update = () => {
       rafId = 0;
-      const wrap = wrapRef.current;
       const beam = beamRef.current;
-      if (!wrap || !beam) return;
-      const rect = wrap.getBoundingClientRect();
-      const total = Math.max(1, rect.height - window.innerHeight * 0.55);
-      const passed = window.innerHeight * 0.52 - rect.top;
+      if (!beam) return;
+      const top = wrapTop - window.scrollY;
+      const total = Math.max(1, wrapHeight - vh * 0.55);
+      const passed = vh * 0.52 - top;
       const ratio = Math.max(0.04, Math.min(1, passed / total));
       beam.style.transform = `scaleY(${ratio})`;
     };
@@ -37,13 +49,21 @@ export default function GenesisTrajectory() {
     const onScroll = () => {
       if (!rafId) rafId = requestAnimationFrame(update);
     };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
 
+    measure();
     update();
+    const ro = new ResizeObserver(onResize);
+    ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);

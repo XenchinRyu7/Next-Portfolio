@@ -23,7 +23,7 @@ const externalLinks = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#040507]/95 text-[#F5F7FA] backdrop-blur-md">
+    <footer className="relative z-10 border-t border-white/10 bg-[#040507]/96 text-[#F5F7FA]">
       <div className="w-full px-5 py-14 pb-24 md:px-10 md:py-20 md:pb-24 xl:px-14">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[1.5fr_1fr_1fr]">
           <div>

@@ -142,4 +142,12 @@ export function subscribeChapter(fn: ChapterListener): () => void {
 
 export function setFocusedGalaxy(idx: number) {
   cosmicState.focusGalaxy = idx;
+  wakeCosmos();
+}
+
+/** Asks the 3D stage to render again (needed when paused and the camera target changes). */
+export function wakeCosmos() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("cosmic-wake"));
+  }
 }

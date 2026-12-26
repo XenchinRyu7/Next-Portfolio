@@ -56,10 +56,10 @@ export default function HorizonArtifacts({
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040507]/80 via-transparent to-transparent"
           />
           <div className="absolute left-6 top-6 flex flex-wrap items-center gap-2.5">
-            <span className="rounded-full border border-[#93C5FD]/50 bg-[#040507]/85 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD] backdrop-blur-md">
+            <span className="rounded-full border border-[#93C5FD]/50 bg-[#05080F]/92 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
               Artifact 01 · Flagship
             </span>
-            <span className="rounded-full border border-white/15 bg-[#040507]/85 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md">
+            <span className="rounded-full border border-white/15 bg-[#05080F]/92 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF]">
               {featured.kind}
             </span>
           </div>
@@ -133,7 +133,7 @@ export default function HorizonArtifacts({
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040507]/75 via-transparent to-transparent"
                 />
-                <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-[#040507]/85 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C7D0DF] backdrop-blur-md">
+                <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-[#05080F]/92 px-3.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C7D0DF]">
                   0{i + 2} · {project.kind}
                 </span>
               </div>
