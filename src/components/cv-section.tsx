@@ -6,7 +6,10 @@ import CosmicCard from "@/components/cosmos/cosmic-card";
 
 export default function CVSection() {
   return (
-    <section data-subpage-reveal className="border-t border-white/10 py-16 md:py-24">
+    <section
+      suppressHydrationWarning
+      className="border-t border-white/10 py-16 md:py-24"
+    >
       <div className="w-full px-5 md:px-10 xl:px-14">
         <CosmicCard
           maxTilt={2}

@@ -154,19 +154,17 @@ export default function SubpageCosmos() {
       if (disposed) return;
       gsap.registerPlugin(ScrollTrigger);
 
+      // Wait one animation frame so initial React island hydrations settle cleanly
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      if (disposed) return;
+
       const ctx = gsap.context(() => {
-        // Group cards by their parent grid/section so each visible row cascades cleanly
+        // Animate direct grid children (astro-island / li / hydrated items) so unhydrated React roots are never mutated
         const grids = gsap.utils.toArray<HTMLElement>("[data-card-grid]");
         grids.forEach((grid) => {
-          const cards = Array.from(
-            grid.querySelectorAll<HTMLElement>(":scope > [data-cosmic-card], :scope > li > [data-cosmic-card], :scope > a > [data-cosmic-card]")
+          const targets = Array.from(grid.children).filter(
+            (c): c is HTMLElement => c instanceof HTMLElement
           );
-          const targets =
-            cards.length > 0
-              ? cards
-              : Array.from(grid.children).filter(
-                  (c): c is HTMLElement => c instanceof HTMLElement
-                );
           if (targets.length === 0) return;
 
           gsap.from(targets, {

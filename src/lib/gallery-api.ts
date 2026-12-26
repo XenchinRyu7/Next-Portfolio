@@ -31,11 +31,11 @@ type ApiResponse<T> = {
 const DEFAULT_API_BASE_URL = "https://api.saefulrohman.dev";
 
 function getApiBaseUrl() {
-  return (
-    process.env.PORTFOLIO_API_URL ??
-    process.env.NEXT_PUBLIC_PORTFOLIO_API_URL ??
-    DEFAULT_API_BASE_URL
-  ).replace(/\/$/, "");
+  const envUrl =
+    typeof process !== "undefined"
+      ? process.env.PORTFOLIO_API_URL ?? process.env.NEXT_PUBLIC_PORTFOLIO_API_URL
+      : undefined;
+  return (envUrl ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
 }
 
 const fallbackGallery: GalleryItem[] = [];
