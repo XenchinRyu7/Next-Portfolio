@@ -102,7 +102,7 @@ export default function Nav() {
 
           <Link
             href="/contact"
-            className="pressable hidden h-10 items-center gap-2 rounded-full bg-[#F5F7FA] px-5 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD] sm:inline-flex"
+            className="pressable hidden h-10 items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD] hover:bg-[#93C5FD] hover:text-[#040507] sm:inline-flex"
           >
             <span>Transmit brief</span>
           </Link>

@@ -26,9 +26,9 @@ const KEYFRAMES: Keyframe[] = [
     morph: 0.0,
     collide: 0.0,
     singularity: 0.0,
-    dim: 0.92,
-    camPos: [-0.85, 0.25, 6.5],
-    camLook: [-1.35, -0.32, 0.0],
+    dim: 1.0,
+    camPos: [0.0, 0.22, 5.4],
+    camLook: [0.0, -0.48, 0.0],
   },
   {
     id: "chapter-genesis",

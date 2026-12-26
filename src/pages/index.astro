@@ -75,99 +75,46 @@ const incursionLaws = [
   <CosmicStage client:only="react" />
   <StoryController client:only="react" />
 
-  {/* ═══════════════ CHAPTER 00 · THE VOID (GRAND FULL-WIDTH HERO) ═══════════════ */}
+  {/* ═══════════════ CHAPTER 00 · THE VOID (PURE IMMERSIVE 3D OPENING) ═══════════════ */}
   <section
     id="chapter-void"
-    class="relative flex min-h-[100svh] w-full flex-col justify-between px-5 pt-24 pb-24 md:px-10 xl:px-16"
+    class="relative flex min-h-[100svh] w-full flex-col justify-end px-5 pt-24 pb-24 md:px-10 md:pb-28 xl:px-16"
   >
+    {/* Subtle bottom-only cinema vignette so upper 65% of 3D space stays pure and unobstructed */}
     <div
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 -z-10"
+      class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[48vh]"
       style={{
         background:
-          "radial-gradient(ellipse 78% 74% at 22% 68%, rgba(4,5,7,0.90) 0%, rgba(4,5,7,0.58) 52%, rgba(4,5,7,0.14) 100%)",
+          "linear-gradient(to top, rgba(4,5,7,0.92) 0%, rgba(4,5,7,0.52) 52%, rgba(4,5,7,0) 100%)",
       }}
     />
 
-    <div class="flex w-full flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.2em] text-[#8F9BB0]">
-      <span class="text-[#93C5FD]">
-        Chapter 00 &middot; The Void &middot; First Executable Rule
-      </span>
-      <span class="hidden sm:inline">
-        Jakarta, Indonesia (UTC+7) &middot; Open for Select Builds
-      </span>
-    </div>
-
-    <div class="my-auto grid w-full grid-cols-1 items-end gap-10 py-10 lg:grid-cols-12">
-      <div class="lg:col-span-8">
-        <h1 class="display-1 text-[clamp(4rem,11.5vw,11rem)] leading-[0.86] text-[#F5F7FA]">
+    <div class="flex w-full flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div>
+        <h1 class="display-1 text-[clamp(3.8rem,10.5vw,9.8rem)] leading-[0.86] text-[#F5F7FA]">
           Saeful Rohman.
         </h1>
-
-        <p class="mt-6 max-w-3xl font-serif text-[clamp(1.5rem,2.6vw,2.35rem)] italic leading-[1.28] text-[#E2E8F0]">
-          Every universe begins as a single line of logic. I engineer where{" "}
-          <span class="not-italic text-[#93C5FD]">code</span>,{" "}
-          <span class="not-italic text-[#93C5FD]">autonomous agents</span>, and{" "}
-          <span class="not-italic text-[#93C5FD]">interactive worlds</span>{" "}
-          converge.
+        <p class="mt-4 font-serif text-[clamp(1.25rem,2vw,1.75rem)] italic text-[#C7D0DF]">
+          Fullstack, Autonomous AI &amp; Interactive Worlds.
         </p>
-
-        <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:text-lg">
-          Fullstack Software Engineer, AI Agent Architect, Mobile &amp; Game
-          Developer. Scroll to trace the expansion from first syntax to the
-          gravitational singularity.
-        </p>
-
-        <div class="mt-10 flex flex-wrap items-center gap-4">
-          <a
-            href="#chapter-genesis"
-            class="pressable inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#F5F7FA] px-8 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] text-[#040507] hover:bg-[#93C5FD]"
-          >
-            Begin cosmic descent
-          </a>
-          <a
-            href="#chapter-horizon"
-            class="pressable cosmic-panel inline-flex min-h-[50px] items-center justify-center rounded-full px-8 py-3.5 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
-          >
-            Jump to artifacts
-          </a>
-        </div>
       </div>
 
-      <dl class="cosmic-panel grid grid-cols-2 gap-6 rounded-3xl p-7 sm:grid-cols-4 lg:col-span-4 lg:grid-cols-2 xl:p-8">
-        <div>
-          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
-            Realm α
-          </dt>
-          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
-            Mobile Systems
-          </dd>
-        </div>
-        <div>
-          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
-            Realm β
-          </dt>
-          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
-            Fullstack Web
-          </dd>
-        </div>
-        <div>
-          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
-            Realm γ
-          </dt>
-          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
-            Game Physics
-          </dd>
-        </div>
-        <div>
-          <dt class="font-mono text-[11px] uppercase tracking-wider text-[#93C5FD]">
-            Realm δ
-          </dt>
-          <dd class="mt-1.5 text-base font-medium text-[#F5F7FA]">
-            Autonomous AI
-          </dd>
-        </div>
-      </dl>
+      <div class="flex flex-wrap items-center gap-6 pb-1 font-mono text-xs uppercase tracking-[0.18em]">
+        <a
+          href="#chapter-genesis"
+          class="pressable inline-flex min-h-[44px] items-center gap-2.5 text-[#F5F7FA] transition-colors hover:text-[#93C5FD]"
+        >
+          <span>Scroll to enter</span>
+          <span aria-hidden="true" class="text-[#93C5FD]">&darr;</span>
+        </a>
+        <a
+          href="#chapter-horizon"
+          class="pressable inline-flex min-h-[44px] items-center rounded-full border border-white/20 bg-white/[0.03] px-5 py-2 text-[#C7D0DF] backdrop-blur-sm hover:border-[#93C5FD]/60 hover:text-[#F5F7FA]"
+        >
+          Artifacts
+        </a>
+      </div>
     </div>
   </section>
 
