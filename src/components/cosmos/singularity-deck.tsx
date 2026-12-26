@@ -88,7 +88,7 @@ export default function SingularityDeck() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#C7D0DF]">
         <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 backdrop-blur-md">
-          16 Stack Relics in Accretion Orbit &middot; Scroll down to swallow
+          13 Stack Relics in Accretion Orbit &middot; Scroll down to swallow
         </span>
         <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 text-[#93C5FD] backdrop-blur-md">
           {dragging

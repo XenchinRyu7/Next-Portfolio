@@ -5,7 +5,6 @@ import {
   SiAstro,
   SiClaude,
   SiDocker,
-  SiFlutter,
   SiGithub,
   SiGodotengine,
   SiKubernetes,
@@ -15,8 +14,6 @@ import {
   SiReact,
   SiRust,
   SiSwift,
-  SiTypescript,
-  SiUnity,
 } from "react-icons/si";
 import { FaGolang } from "react-icons/fa6";
 
@@ -31,35 +28,30 @@ export type ToolRelicSpec = {
 };
 
 /**
- * 16 recognizable stack mascots & geometric relics orbiting Gargantua across
- * inner, mid, and outer Keplerian accretion lanes:
+ * 12 unique, unmistakable stack mascots & symbols (1 instance each, zero duplicates):
  * Whale (Docker), Elephant (PostgreSQL), Penguin (Linux), Octocat (GitHub),
- * Twin Snakes (Python), Robot (Godot), Swift Bird (Swift), Gopher (Go),
- * Gear (Rust), Ship Helm (Kubernetes), Atom (React), Cube (Unity),
- * Wing (Flutter), Monogram (TypeScript), Rocket (Astro), Supernova (Claude AI).
+ * Gopher (Go), Twin Snakes (Python), Robot (Godot), Swift Bird (Swift),
+ * Gear (Rust), Ship Helm (Kubernetes), Atom (React), Rocket (Astro) / Supernova (Claude AI).
  */
 export const TOOL_RELICS: ToolRelicSpec[] = [
-  // Inner high-velocity photon-adjacent lane
-  { name: "Docker", icon: SiDocker, radius: 2.35, angle: 0.2, inclination: 0.14, size: 0.48, stagger: 0.02 },
-  { name: "React", icon: SiReact, radius: 2.55, angle: 1.85, inclination: -0.16, size: 0.44, stagger: 0.08 },
-  { name: "Claude AI", icon: SiClaude, radius: 2.75, angle: 3.45, inclination: 0.18, size: 0.44, stagger: 0.14 },
-  { name: "Rust", icon: SiRust, radius: 2.95, angle: 5.05, inclination: -0.13, size: 0.45, stagger: 0.19 },
+  // Inner accretion lane
+  { name: "Docker", icon: SiDocker, radius: 2.42, angle: 0.25, inclination: 0.15, size: 0.52, stagger: 0.02 },
+  { name: "React", icon: SiReact, radius: 2.75, angle: 1.82, inclination: -0.17, size: 0.48, stagger: 0.10 },
+  { name: "Claude AI", icon: SiClaude, radius: 3.05, angle: 3.42, inclination: 0.18, size: 0.48, stagger: 0.18 },
+  { name: "Rust", icon: SiRust, radius: 3.35, angle: 4.98, inclination: -0.14, size: 0.48, stagger: 0.26 },
 
-  // Mid accretion disk lane (mascots & engines)
-  { name: "PostgreSQL", icon: SiPostgresql, radius: 3.45, angle: 0.85, inclination: 0.22, size: 0.50, stagger: 0.26 },
-  { name: "Linux", icon: SiLinux, radius: 3.7, angle: 2.15, inclination: -0.20, size: 0.50, stagger: 0.33 },
-  { name: "Godot", icon: SiGodotengine, radius: 3.95, angle: 3.35, inclination: 0.19, size: 0.48, stagger: 0.39 },
-  { name: "Python", icon: SiPython, radius: 4.18, angle: 4.55, inclination: -0.22, size: 0.46, stagger: 0.45 },
-  { name: "Go Gopher", icon: FaGolang, radius: 4.42, angle: 5.75, inclination: 0.24, size: 0.52, stagger: 0.52 },
-  { name: "GitHub", icon: SiGithub, radius: 4.68, angle: 1.4, inclination: -0.18, size: 0.47, stagger: 0.58 },
+  // Mid accretion lane
+  { name: "PostgreSQL", icon: SiPostgresql, radius: 3.78, angle: 0.95, inclination: 0.22, size: 0.54, stagger: 0.35 },
+  { name: "Linux", icon: SiLinux, radius: 4.12, angle: 2.52, inclination: -0.20, size: 0.54, stagger: 0.44 },
+  { name: "Go Gopher", icon: FaGolang, radius: 4.46, angle: 4.08, inclination: 0.23, size: 0.55, stagger: 0.53 },
+  { name: "Godot", icon: SiGodotengine, radius: 4.80, angle: 5.62, inclination: -0.19, size: 0.50, stagger: 0.62 },
 
-  // Outer sweeping gravitational capture lane
-  { name: "Kubernetes", icon: SiKubernetes, radius: 5.05, angle: 0.45, inclination: -0.25, size: 0.48, stagger: 0.65 },
-  { name: "Swift", icon: SiSwift, radius: 5.32, angle: 1.65, inclination: 0.26, size: 0.46, stagger: 0.72 },
-  { name: "Unity", icon: SiUnity, radius: 5.58, angle: 2.82, inclination: -0.22, size: 0.46, stagger: 0.78 },
-  { name: "Astro", icon: SiAstro, radius: 5.82, angle: 3.95, inclination: 0.24, size: 0.46, stagger: 0.85 },
-  { name: "Flutter", icon: SiFlutter, radius: 6.08, angle: 5.02, inclination: -0.26, size: 0.45, stagger: 0.92 },
-  { name: "TypeScript", icon: SiTypescript, radius: 6.32, angle: 6.05, inclination: 0.20, size: 0.44, stagger: 0.98 },
+  // Outer accretion lane
+  { name: "Python", icon: SiPython, radius: 5.18, angle: 0.55, inclination: -0.24, size: 0.50, stagger: 0.71 },
+  { name: "GitHub", icon: SiGithub, radius: 5.52, angle: 2.12, inclination: 0.24, size: 0.50, stagger: 0.80 },
+  { name: "Kubernetes", icon: SiKubernetes, radius: 5.86, angle: 3.72, inclination: -0.25, size: 0.50, stagger: 0.89 },
+  { name: "Swift", icon: SiSwift, radius: 6.18, angle: 5.25, inclination: 0.22, size: 0.48, stagger: 0.96 },
+  { name: "Astro", icon: SiAstro, radius: 6.45, angle: 1.35, inclination: -0.21, size: 0.48, stagger: 1.0 },
 ];
 
 type ExtractedSvg = {
@@ -107,13 +99,13 @@ function extractIconSvg(Icon: IconType): ExtractedSvg {
 }
 
 /**
- * Renders all 16 vector tool silhouettes into a crisp 1024x1024 (4x4)
- * monochrome alpha + luminescence texture atlas for 3D WebGL instancing.
+ * Renders the unique stack mascots & symbols into a 1024x1024 (4x4)
+ * monochrome starlight-silver texture atlas (zero duplicate waves).
  */
 export function createToolsAtlas(): THREE.CanvasTexture {
   const size = 1024;
   const cells = 4;
-  const cell = size / cells; // 256px per icon cell
+  const cell = size / cells;
 
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -131,7 +123,6 @@ export function createToolsAtlas(): THREE.CanvasTexture {
       const cx = x0 + cell / 2;
       const cy = y0 + cell / 2;
 
-      // Subtle circular orbital aura behind each icon so it reads cleanly over accretion filaments
       const aura = ctx.createRadialGradient(cx, cy, cell * 0.06, cx, cy, cell * 0.42);
       aura.addColorStop(0, "rgba(147, 197, 253, 0.20)");
       aura.addColorStop(0.65, "rgba(8, 12, 20, 0.34)");
@@ -141,7 +132,6 @@ export function createToolsAtlas(): THREE.CanvasTexture {
       ctx.arc(cx, cy, cell * 0.42, 0, Math.PI * 2);
       ctx.fill();
 
-      // Thin faint orbital ring frame
       ctx.save();
       ctx.strokeStyle = "rgba(191, 219, 254, 0.22)";
       ctx.lineWidth = 2.2;
@@ -150,13 +140,15 @@ export function createToolsAtlas(): THREE.CanvasTexture {
       ctx.stroke();
       ctx.restore();
 
-      // Vector silhouette centered inside 128x128 box
       const { vbX, vbY, vbW, vbH, paths } = extractIconSvg(tool.icon);
       const targetBox = cell * 0.48;
       const scale = targetBox / Math.max(vbW, vbH);
 
       ctx.save();
-      ctx.translate(cx - (vbW * scale) / 2 - vbX * scale, cy - (vbH * scale) / 2 - vbY * scale);
+      ctx.translate(
+        cx - (vbW * scale) / 2 - vbX * scale,
+        cy - (vbH * scale) / 2 - vbY * scale
+      );
       ctx.scale(scale, scale);
 
       ctx.shadowColor = "rgba(147, 197, 253, 0.85)";

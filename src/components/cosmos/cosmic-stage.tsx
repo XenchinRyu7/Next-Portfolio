@@ -158,7 +158,7 @@ export default function CosmicStage() {
         uPR: { value: pr },
         uDim: { value: 0.92 },
         uFocusGalaxy: { value: -1 },
-        uWormholeTravel: { value: 0 },
+        uWormholeProgress: { value: 0 },
         uWarp: { value: 0 },
         uAtlas: { value: atlas },
         uC0: { value: new THREE.Vector3(...GALAXY_CENTERS[0]) },
@@ -214,7 +214,7 @@ export default function CosmicStage() {
     discMesh.renderOrder = 1;
     blackHoleGroup.add(discMesh);
 
-    // 48 Instanced 3D Tool Relics (3 waves x 16 icons: orbit Black Hole -> swallowed -> stream through Wormhole on scroll!)
+    // 13 Unique Instanced 3D Tool Relics (1 instance per tool, zero duplicates, zero looping!)
     const baseQuad = new THREE.PlaneGeometry(1, 1);
     const relicGeo = new THREE.InstancedBufferGeometry();
     relicGeo.index = baseQuad.index;
@@ -222,24 +222,19 @@ export default function CosmicStage() {
     relicGeo.attributes.uv = baseQuad.attributes.uv;
 
     const baseTools = TOOL_RELICS.slice(0, 16);
-    const waves = 3;
-    const relicCount = baseTools.length * waves;
+    const relicCount = baseTools.length;
     relicGeo.instanceCount = relicCount;
 
     const orbitArr = new Float32Array(relicCount * 4);
-    const metaArr = new Float32Array(relicCount * 3);
-    for (let w = 0; w < waves; w++) {
-      baseTools.forEach((t, idx) => {
-        const k = w * baseTools.length + idx;
-        orbitArr[k * 4 + 0] = t.radius;
-        orbitArr[k * 4 + 1] = t.angle;
-        orbitArr[k * 4 + 2] = t.inclination;
-        orbitArr[k * 4 + 3] = idx;
-        metaArr[k * 3 + 0] = isMobile ? t.size * 0.88 : t.size;
-        metaArr[k * 3 + 1] = t.stagger;
-        metaArr[k * 3 + 2] = w;
-      });
-    }
+    const metaArr = new Float32Array(relicCount * 2);
+    baseTools.forEach((t, idx) => {
+      orbitArr[idx * 4 + 0] = t.radius;
+      orbitArr[idx * 4 + 1] = t.angle;
+      orbitArr[idx * 4 + 2] = t.inclination;
+      orbitArr[idx * 4 + 3] = idx;
+      metaArr[idx * 2 + 0] = isMobile ? t.size * 0.88 : t.size;
+      metaArr[idx * 2 + 1] = t.stagger;
+    });
 
     relicGeo.setAttribute(
       "aOrbit",
@@ -247,7 +242,7 @@ export default function CosmicStage() {
     );
     relicGeo.setAttribute(
       "aRelicMeta",
-      new THREE.InstancedBufferAttribute(metaArr, 3)
+      new THREE.InstancedBufferAttribute(metaArr, 2)
     );
 
     const toolsAtlas = createToolsAtlas();
@@ -264,8 +259,9 @@ export default function CosmicStage() {
         uBhOpacity: { value: 0 },
         uWhOpacity: { value: 0 },
         uWormhole: { value: 0 },
-        uWormholeTravel: { value: 0 },
+        uWormholeProgress: { value: 0 },
         uWarp: { value: 0 },
+        uRelicTotal: { value: relicCount },
       },
     });
     const relicMesh = new THREE.Mesh(relicGeo, relicMat);
@@ -323,7 +319,7 @@ export default function CosmicStage() {
     let curSingularity = cosmicState.singularity;
     let curSwallow = cosmicState.swallow;
     let curWormhole = cosmicState.wormhole;
-    let curWormholeTravel = cosmicState.wormholeTravel;
+    let curWormholeProgress = cosmicState.wormholeProgress;
     let curWarp = 0;
     let curDim = cosmicState.dim;
     let curFocus = cosmicState.focusGalaxy;
@@ -352,12 +348,12 @@ export default function CosmicStage() {
         ? 1.0
         : cosmicState.swallow;
 
-      const prevTravel = curWormholeTravel;
-      curWormholeTravel +=
-        (cosmicState.wormholeTravel - curWormholeTravel) * travelDamp;
+      const prevProgress = curWormholeProgress;
+      curWormholeProgress +=
+        (cosmicState.wormholeProgress - curWormholeProgress) * travelDamp;
       const instWarp = Math.min(
         1,
-        (Math.abs(curWormholeTravel - prevTravel) / Math.max(dt, 0.001)) * 0.45
+        (Math.abs(curWormholeProgress - prevProgress) / Math.max(dt, 0.001)) * 1.2
       );
       curWarp += (instWarp - curWarp) * damp;
 
@@ -422,7 +418,7 @@ export default function CosmicStage() {
       pMat.uniforms.uCollide.value = curCollide;
       pMat.uniforms.uDim.value = curDim;
       pMat.uniforms.uFocusGalaxy.value = curFocus;
-      pMat.uniforms.uWormholeTravel.value = curWormholeTravel;
+      pMat.uniforms.uWormholeProgress.value = curWormholeProgress;
       pMat.uniforms.uWarp.value = curWarp;
 
       starMat.uniforms.uTime.value = simTime;
@@ -453,7 +449,7 @@ export default function CosmicStage() {
           0.75
         );
         relicMat.uniforms.uWormhole.value = curWormhole;
-        relicMat.uniforms.uWormholeTravel.value = curWormholeTravel;
+        relicMat.uniforms.uWormholeProgress.value = curWormholeProgress;
         relicMat.uniforms.uWarp.value = curWarp;
       }
 

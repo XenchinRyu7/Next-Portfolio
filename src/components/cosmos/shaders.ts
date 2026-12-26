@@ -6,7 +6,7 @@ uniform float uSize;
 uniform float uPR;
 uniform float uDim;
 uniform float uFocusGalaxy;
-uniform float uWormholeTravel;
+uniform float uWormholeProgress;
 uniform float uWarp;
 uniform vec3 uC0;
 uniform vec3 uC1;
@@ -123,10 +123,12 @@ void main() {
     dopplerX = dot(p4, camRight);
   }
 
-  // F5 wormhole: code glyphs stream past the camera in direct response to scroll travel + gentle cosmic drift.
+  // F5 wormhole funnel: particles spiral INWARD (-Z) down a tapering hyperbolic throat as user scrolls down.
   vec3 p5 = aP5;
-  p5.z = mod(p5.z + 64.0 + uTime * 2.8 + uWormholeTravel * 28.0, 70.0) - 64.0;
-  p5.xy = rot(uTime * 0.1 + p5.z * 0.045) * p5.xy;
+  p5.z = mod(p5.z + 64.0 - uTime * 1.4 - uWormholeProgress * 24.0, 70.0) - 64.0;
+  float depthNorm5 = clamp((6.0 - p5.z) / 70.0, 0.0, 1.0);
+  float funnelScale = mix(1.42, 0.18, pow(depthNorm5, 0.78));
+  p5.xy = rot(-uTime * 0.15 - depthNorm5 * 3.8) * (p5.xy * funnelScale);
 
   vec3 pos = p0 * w0 + p1 * w1 + p2 * w2 + p3 * w3 + p4 * w4 + p5 * w5;
 
@@ -337,9 +339,10 @@ void main() {
 `;
 
 /**
- * 48 Instanced 3D Tool Relics (3 waves x 16 stack mascots/symbols):
- * Phase 1 (Chapter 04): Orbiting Gargantua with Keplerian shear, tidal spaghettification, and event-horizon infall.
- * Phase 2 (Chapters 05-06): Re-emerging inside the 3D Einstein-Rosen Wormhole, spiraling past the viewer on scroll!
+ * 13 Unique 3D Tool Relics (1 instance per tool, ZERO duplicates, ZERO looping):
+ * Phase 1 (Chapter 04): Orbiting Gargantua, then sucked & spaghettified INTO the Black Hole on scroll down.
+ * Phase 2 (Chapter 06): Those exact 13 unique tools enter the wide mouth of the Wormhole and journey
+ *                       DEEPER INWARD (-Z) down the tapering spiral funnel into the distant core as you scroll!
  */
 export const toolRelicVertex = /* glsl */ `
 uniform float uTime;
@@ -347,11 +350,12 @@ uniform float uSwallow;
 uniform float uBhOpacity;
 uniform float uWhOpacity;
 uniform float uWormhole;
-uniform float uWormholeTravel;
+uniform float uWormholeProgress;
 uniform float uWarp;
+uniform float uRelicTotal;
 
-attribute vec4 aOrbit;      // x: orbitRadius, y: startAngle, z: inclinationY, w: atlasIndex (0..15)
-attribute vec3 aRelicMeta;  // x: quadSize, y: stagger (0..1), z: waveIndex (0, 1, 2)
+attribute vec4 aOrbit;      // x: orbitRadius, y: startAngle, z: inclinationY, w: atlasIndex (0..12)
+attribute vec2 aRelicMeta;  // x: quadSize, y: stagger (0..1)
 
 varying vec2 vAtlasUv;
 varying float vAlpha;
@@ -368,28 +372,23 @@ void main() {
 
   float yBob = sin(uTime * 1.15 + aOrbit.y * 2.0) * aOrbit.z * (1.0 - easeSwallow * 0.9);
   vec3 posBh = vec3(rBh * cos(thetaBh), yBob, rBh * sin(thetaBh));
+  float bhHorizonFade = smoothstep(1.20, 1.58, rBh);
 
-  // Only primary wave (wave 0 = 16 relics) is visible in Black Hole orbit
-  float isPrimaryWave = 1.0 - step(0.5, aRelicMeta.z);
-  float bhHorizonFade = smoothstep(1.20, 1.58, rBh) * isPrimaryWave;
+  // --- PHASE 2: NON-REPEATING INWARD JOURNEY DOWN THE WORMHOLE FUNNEL ---
+  // rank 0.0 = leading icon (furthest ahead), rank 1.0 = trailing icon (nearest mouth)
+  float rank = aOrbit.w / max(1.0, uRelicTotal - 1.0);
+  // As uWormholeProgress scrubs 0 -> 1, every icon advances monotonically DEEPER (d: near mouth -> deep core)
+  float d = clamp(uWormholeProgress * 0.74 + (1.0 - rank) * 0.26, 0.0, 1.0);
 
-  // --- PHASE 2: ON-SCROLL 3D WORMHOLE TUNNEL FLIGHT ---
-  // Interleave all 48 instances evenly along the 66-unit wormhole cylinder
-  float slot = fract((aOrbit.w * 3.0 + aRelicMeta.z) / 48.0 + aRelicMeta.z * 0.3333);
-  float tunnelLen = 66.0;
-  float travel = uWormholeTravel * 28.0 + uTime * 2.6;
-  float zWh = mod(slot * tunnelLen + travel, tunnelLen) - 61.0;
-
-  // Cylindrical wall radius (2.15 .. 3.85) keeps central reading lane clear while wrapping periphery in 3D
-  float radialHash = fract(sin(aOrbit.w * 12.9898 + aRelicMeta.z * 78.233) * 43758.5453);
-  float rWh = 2.15 + 1.70 * radialHash;
-  float angWh = aOrbit.y + aRelicMeta.z * 2.0944 + zWh * 0.085 + uTime * 0.22;
+  // zWh moves AWAY from camera (+1.6 near entrance -> -42.0 deep inside wormhole core!)
+  float zWh = mix(1.6, -42.0, d);
+  // Hyperbolic funnel radius tapers inward from wide mouth (3.45) to tight distant throat (0.36)
+  float rWh = mix(3.45, 0.36, pow(d, 0.82));
+  // Golden-angle separation around 360° + inward helical spiral as d increases
+  float angWh = aOrbit.w * 2.399963 - d * 5.4 - uTime * 0.24;
   vec3 posWh = vec3(rWh * cos(angWh), rWh * sin(angWh), zWh);
 
-  // Unfurl outward from singularity throat (0,0,0) as uWormhole ramps up
-  vec3 posWhUnfurled = posWh * smoothstep(0.0, 0.42, uWormhole);
-
-  vec3 centerWorld = mix(posBh, posWhUnfurled, uWormhole);
+  vec3 centerWorld = mix(posBh, posWh, uWormhole);
   vec4 centerView4 = modelViewMatrix * vec4(centerWorld, 1.0);
   vec3 centerView = centerView4.xyz;
 
@@ -405,11 +404,12 @@ void main() {
   float stretchAlong = 1.0 + tidal * 1.05;
   float squeezePerp = 1.0 - tidal * 0.44;
 
-  // Wormhole view-space depth fade (emerges from deep throat -62, dissolves cleanly before camera lens -0.6)
-  float whDepthFade = smoothstep(-63.0, -40.0, centerView.z) * (1.0 - smoothstep(-3.4, -0.65, centerView.z));
+  // Fade gently only at the deepest vanishing tip (d > 0.92) and safety near-camera guard
+  float whDepthFade = (1.0 - smoothstep(0.91, 1.0, d)) * (1.0 - smoothstep(-2.2, -0.6, centerView.z));
 
-  float bhSize = aRelicMeta.x * (0.35 + 0.65 * smoothstep(1.20, 1.58, rBh));
-  float whSize = aRelicMeta.x * 1.38 * (1.0 + uWarp * 0.16);
+  float bhSize = aRelicMeta.x * (0.35 + 0.65 * bhHorizonFade);
+  // Perspective division by -centerView.z naturally shrinks icons as they descend deeper into -42.0!
+  float whSize = aRelicMeta.x * 1.55 * (1.0 + uWarp * 0.14);
   float quadSize = mix(bhSize, whSize, uWormhole);
 
   vec2 uprightOffset = position.xy * quadSize;
@@ -424,18 +424,17 @@ void main() {
   float row = floor(idx / 4.0);
   vAtlasUv = vec2((col + uv.x) / 4.0, 1.0 - ((row + (1.0 - uv.y)) / 4.0));
 
-  // Relativistic Doppler + scroll warp luminescence
   vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   float screenX = dot(posBh, camRight) / max(rBh, 0.001);
-  float doppler = mix(clamp(1.0 - 0.32 * screenX, 0.68, 1.35), 1.05 + uWarp * 0.35, uWormhole);
+  float doppler = mix(clamp(1.0 - 0.32 * screenX, 0.68, 1.35), 1.08 + uWarp * 0.32, uWormhole);
   float photonFlash = 1.0 + tidal * 0.65;
 
   vec3 starlight = vec3(0.96, 0.98, 1.0);
   vec3 horizonIce = vec3(0.58, 0.78, 1.0);
-  vTint = mix(horizonIce, starlight, clamp(doppler * 0.7, 0.0, 1.0)) * photonFlash;
+  vTint = mix(horizonIce, starlight, clamp(doppler * 0.72, 0.0, 1.0)) * photonFlash;
 
   float bhAlpha = bhHorizonFade * uBhOpacity * clamp(0.78 + 0.22 * doppler, 0.55, 1.0);
-  float whAlpha = whDepthFade * uWhOpacity * 0.92;
+  float whAlpha = whDepthFade * uWhOpacity * 0.94;
   vAlpha = bhAlpha + whAlpha;
 }
 `;

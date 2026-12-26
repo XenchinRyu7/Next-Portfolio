@@ -79,13 +79,13 @@ const KEYFRAMES: Keyframe[] = [
   {
     id: "chapter-horizon",
     chapter: 5,
-    morph: 4.18,
+    morph: 4.05,
     collide: 1.0,
-    singularity: 0.74,
-    wormhole: 0.22,
+    singularity: 0.76,
+    wormhole: 0.0,
     dim: 0.48,
-    camPos: [-2.8, 1.5, 9.2],
-    camLook: [1.0, -0.15, -3.0],
+    camPos: [-3.1, 1.65, 9.5],
+    camLook: [1.2, -0.15, 0.0],
   },
   {
     id: "chapter-beyond",
@@ -94,9 +94,9 @@ const KEYFRAMES: Keyframe[] = [
     collide: 1.0,
     singularity: 0.0,
     wormhole: 1.0,
-    dim: 0.56,
-    camPos: [0.0, 0.0, 5.4],
-    camLook: [0.0, 0.0, -24.0],
+    dim: 0.58,
+    camPos: [0.0, 0.0, 5.8],
+    camLook: [0.0, 0.0, -36.0],
   },
 ];
 
@@ -180,8 +180,15 @@ export default function StoryController() {
           cosmicState.manualSwallow = false;
         }
 
-        // Continuous scroll-linked travel down the Wormhole (every scroll tick propels icons & code glyphs deeper!)
-        cosmicState.wormholeTravel = window.scrollY / 360;
+        // Non-repeating 0 -> 1 inward journey down the Wormhole funnel across Chapter 06 (#chapter-beyond)
+        const beyondEl = document.getElementById("chapter-beyond");
+        if (beyondEl) {
+          const br = beyondEl.getBoundingClientRect();
+          const startTop = vh * 0.45;
+          const totalScroll = Math.max(1, br.height - vh * 0.4);
+          const rawWh = (startTop - br.top) / totalScroll;
+          cosmicState.wormholeProgress = Math.max(0, Math.min(1, rawWh));
+        }
 
         // Clamp before first or after last keyframe
         if (anchorY <= points[0].y) {
