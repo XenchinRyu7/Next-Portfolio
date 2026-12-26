@@ -34,24 +34,20 @@ export type ToolRelicSpec = {
  * Gear (Rust), Ship Helm (Kubernetes), Atom (React), Rocket (Astro) / Supernova (Claude AI).
  */
 export const TOOL_RELICS: ToolRelicSpec[] = [
-  // Inner accretion lane
-  { name: "Docker", icon: SiDocker, radius: 2.42, angle: 0.25, inclination: 0.15, size: 0.52, stagger: 0.02 },
-  { name: "React", icon: SiReact, radius: 2.75, angle: 1.82, inclination: -0.17, size: 0.48, stagger: 0.10 },
-  { name: "Claude AI", icon: SiClaude, radius: 3.05, angle: 3.42, inclination: 0.18, size: 0.48, stagger: 0.18 },
-  { name: "Rust", icon: SiRust, radius: 3.35, angle: 4.98, inclination: -0.14, size: 0.48, stagger: 0.26 },
-
-  // Mid accretion lane
-  { name: "PostgreSQL", icon: SiPostgresql, radius: 3.78, angle: 0.95, inclination: 0.22, size: 0.54, stagger: 0.35 },
-  { name: "Linux", icon: SiLinux, radius: 4.12, angle: 2.52, inclination: -0.20, size: 0.54, stagger: 0.44 },
-  { name: "Go Gopher", icon: FaGolang, radius: 4.46, angle: 4.08, inclination: 0.23, size: 0.55, stagger: 0.53 },
-  { name: "Godot", icon: SiGodotengine, radius: 4.80, angle: 5.62, inclination: -0.19, size: 0.50, stagger: 0.62 },
-
-  // Outer accretion lane
-  { name: "Python", icon: SiPython, radius: 5.18, angle: 0.55, inclination: -0.24, size: 0.50, stagger: 0.71 },
-  { name: "GitHub", icon: SiGithub, radius: 5.52, angle: 2.12, inclination: 0.24, size: 0.50, stagger: 0.80 },
-  { name: "Kubernetes", icon: SiKubernetes, radius: 5.86, angle: 3.72, inclination: -0.25, size: 0.50, stagger: 0.89 },
-  { name: "Swift", icon: SiSwift, radius: 6.18, angle: 5.25, inclination: 0.22, size: 0.48, stagger: 0.96 },
-  { name: "Astro", icon: SiAstro, radius: 6.45, angle: 1.35, inclination: -0.21, size: 0.48, stagger: 1.0 },
+  // Two-arm logarithmic spiral placement around Gargantua + continuous spiral order into the Wormhole
+  { name: "Docker", icon: SiDocker, radius: 2.42, angle: 0.0, inclination: 0.14, size: 0.52, stagger: 0.02 },
+  { name: "PostgreSQL", icon: SiPostgresql, radius: 2.74, angle: 0.68, inclination: -0.16, size: 0.53, stagger: 0.10 },
+  { name: "Linux", icon: SiLinux, radius: 3.06, angle: 1.36, inclination: 0.18, size: 0.53, stagger: 0.18 },
+  { name: "GitHub", icon: SiGithub, radius: 3.38, angle: 2.04, inclination: -0.15, size: 0.50, stagger: 0.26 },
+  { name: "Go Gopher", icon: FaGolang, radius: 3.72, angle: 2.72, inclination: 0.21, size: 0.54, stagger: 0.34 },
+  { name: "Python", icon: SiPython, radius: 4.06, angle: 3.40, inclination: -0.20, size: 0.50, stagger: 0.42 },
+  { name: "Godot", icon: SiGodotengine, radius: 4.40, angle: 4.08, inclination: 0.19, size: 0.50, stagger: 0.50 },
+  { name: "Rust", icon: SiRust, radius: 4.74, angle: 4.76, inclination: -0.22, size: 0.49, stagger: 0.58 },
+  { name: "Kubernetes", icon: SiKubernetes, radius: 5.08, angle: 5.44, inclination: 0.23, size: 0.50, stagger: 0.66 },
+  { name: "React", icon: SiReact, radius: 5.42, angle: 6.12, inclination: -0.19, size: 0.49, stagger: 0.74 },
+  { name: "Swift", icon: SiSwift, radius: 5.76, angle: 6.80, inclination: 0.22, size: 0.48, stagger: 0.82 },
+  { name: "Astro", icon: SiAstro, radius: 6.10, angle: 7.48, inclination: -0.21, size: 0.48, stagger: 0.90 },
+  { name: "Claude AI", icon: SiClaude, radius: 6.44, angle: 8.16, inclination: 0.18, size: 0.48, stagger: 0.98 },
 ];
 
 type ExtractedSvg = {

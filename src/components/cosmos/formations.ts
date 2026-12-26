@@ -196,11 +196,19 @@ export function buildFormations(count: number): Formations {
       }
     }
 
-    // F5 wormhole: a tunnel along -Z that streams glyphs toward the camera.
+    // F5 wormhole: 3 helical spiral vortex arms winding down -Z plus ambient cosmic dust.
     {
-      const th = rng() * Math.PI * 2;
-      const r = rng() < 0.94 ? 2.6 + gauss() * 0.38 : 3.5 + rng() * 4;
       const z = -64 + rng() * 70;
+      let r: number;
+      let th: number;
+      if (rng() < 0.78) {
+        const arm = i % 3;
+        th = arm * ((Math.PI * 2) / 3) + z * 0.13 + gauss() * 0.38;
+        r = 2.55 + gauss() * 0.32;
+      } else {
+        th = rng() * Math.PI * 2;
+        r = 2.2 + rng() * 4.2;
+      }
       positions[5].set([r * Math.cos(th), r * Math.sin(th), z], i3);
     }
   }

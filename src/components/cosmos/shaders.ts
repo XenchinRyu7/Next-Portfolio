@@ -374,19 +374,24 @@ void main() {
   vec3 posBh = vec3(rBh * cos(thetaBh), yBob, rBh * sin(thetaBh));
   float bhHorizonFade = smoothstep(1.20, 1.58, rBh);
 
-  // --- PHASE 2: NON-REPEATING INWARD JOURNEY DOWN THE WORMHOLE FUNNEL ---
-  // rank 0.0 = leading icon (furthest ahead), rank 1.0 = trailing icon (nearest mouth)
+  // --- PHASE 2: TRUE 3D LOGARITHMIC SPIRAL VORTEX INTO THE WORMHOLE ---
+  // rank 0.0 = outermost spiral arm near camera, rank 1.0 = innermost coil deep in the throat
   float rank = aOrbit.w / max(1.0, uRelicTotal - 1.0);
-  // As uWormholeProgress scrubs 0 -> 1, every icon advances monotonically DEEPER (d: near mouth -> deep core)
-  float d = clamp(uWormholeProgress * 0.74 + (1.0 - rank) * 0.26, 0.0, 1.0);
+  // Continuous spiral depth parameter t (0.0 outer mouth -> 1.0 deep wormhole core)
+  float t = clamp(rank * 0.62 + uWormholeProgress * 0.38, 0.0, 1.0);
 
-  // zWh moves AWAY from camera (+1.6 near entrance -> -42.0 deep inside wormhole core!)
-  float zWh = mix(1.6, -42.0, d);
-  // Hyperbolic funnel radius tapers inward from wide mouth (3.45) to tight distant throat (0.36)
-  float rWh = mix(3.45, 0.36, pow(d, 0.82));
-  // Golden-angle separation around 360° + inward helical spiral as d increases
-  float angWh = aOrbit.w * 2.399963 - d * 5.4 - uTime * 0.24;
-  vec3 posWh = vec3(rWh * cos(angWh), rWh * sin(angWh), zWh);
+  // Quadratic depth curve keeps outer & mid spiral coils spacious in 3D while plunging deep to -36.0 at core
+  float zWh = mix(0.4, -36.0, t * t);
+  float distFromCam = 5.8 - zWh;
+
+  // Screen-calibrated funnel radius so projected 2D radius traces a smooth golden spiral across the viewport!
+  float screenRadiusFrac = mix(0.82, 0.055, pow(t, 0.78));
+  float rWh = distFromCam * 0.4877 * screenRadiusFrac;
+
+  // Consecutive icons step smoothly by +42.5 deg (0.742 rad) along ONE coherent 1.5-turn spiral arm,
+  // corkscrewing inward by 1.8 revolutions as user scrolls down!
+  float angWh = aOrbit.w * 0.742 - uWormholeProgress * 6.2 - uTime * 0.26;
+  vec3 posWh = vec3(rWh * 1.16 * cos(angWh), rWh * 0.92 * sin(angWh), zWh);
 
   vec3 centerWorld = mix(posBh, posWh, uWormhole);
   vec4 centerView4 = modelViewMatrix * vec4(centerWorld, 1.0);
@@ -404,12 +409,12 @@ void main() {
   float stretchAlong = 1.0 + tidal * 1.05;
   float squeezePerp = 1.0 - tidal * 0.44;
 
-  // Fade gently only at the deepest vanishing tip (d > 0.92) and safety near-camera guard
-  float whDepthFade = (1.0 - smoothstep(0.91, 1.0, d)) * (1.0 - smoothstep(-2.2, -0.6, centerView.z));
+  // Fade gently only right as the innermost icon enters the central wormhole core (t > 0.92)
+  float whDepthFade = (1.0 - smoothstep(0.92, 1.0, t)) * (1.0 - smoothstep(-2.0, -0.6, centerView.z));
 
   float bhSize = aRelicMeta.x * (0.35 + 0.65 * bhHorizonFade);
-  // Perspective division by -centerView.z naturally shrinks icons as they descend deeper into -42.0!
-  float whSize = aRelicMeta.x * 1.55 * (1.0 + uWarp * 0.14);
+  // Progressive scale compensation keeps mid-coil icons crisp while still shrinking naturally into the core
+  float whSize = aRelicMeta.x * mix(1.02, 1.78, t) * (0.35 + 0.65 * (1.0 - smoothstep(0.86, 1.0, t))) * (1.0 + uWarp * 0.14);
   float quadSize = mix(bhSize, whSize, uWormhole);
 
   vec2 uprightOffset = position.xy * quadSize;
