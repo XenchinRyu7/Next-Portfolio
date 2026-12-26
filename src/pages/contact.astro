@@ -4,86 +4,83 @@ import ContactForm from "@/components/contact-form";
 import CVSection from "@/components/cv-section";
 
 const channels = [
-  { k: "Email", v: "work@saefulrohman.dev", href: "mailto:work@saefulrohman.dev" },
+  {
+    k: "Email",
+    v: "work@saefulrohman.dev",
+    href: "mailto:work@saefulrohman.dev",
+  },
   { k: "GitHub", v: "@XenchinRyu7", href: "https://github.com/XenchinRyu7" },
-  { k: "LinkedIn", v: "saeful-rohman", href: "https://www.linkedin.com/in/saeful-rohman" },
-  { k: "Location", v: "Indonesia · UTC+7", href: "" },
+  {
+    k: "LinkedIn",
+    v: "saeful-rohman",
+    href: "https://www.linkedin.com/in/saeful-rohman",
+  },
+  { k: "Location", v: "Indonesia (UTC+7)", href: "" },
 ];
 ---
 
 <Layout
-  title="Contact — Saeful Rohman"
-  description="Get in touch with Saeful Rohman for collaborations, projects, or conversations about mobile, fullstack, games and AI."
+  title="Contact | Saeful Rohman"
+  description="Get in touch with Saeful Rohman for collaborations, projects, or conversations about mobile, fullstack, games, and AI."
 >
-  <section class="pt-32 md:pt-40">
-    <div class="mx-auto max-w-[1400px] px-5 md:px-10">
-      <p class="label text-[var(--mute)]">§ Contact</p>
-      <h1 class="display-1 mt-6 text-[clamp(3rem,11vw,9rem)]">
-        Let’s make
-        <br />
-        something
-        <br />
-        <span class="not-italic">real.</span>
+  <section class="pt-28 md:pt-36">
+    <div class="w-full px-5 md:px-10 xl:px-14">
+      <p class="label text-[#93C5FD]">Open Transmission</p>
+      <h1 class="display-1 mt-4 text-[clamp(3rem,8vw,6.5rem)]">
+        Start a{" "}
+        <span class="not-italic text-[#93C5FD]">conversation.</span>
       </h1>
-      <p class="mt-10 max-w-2xl text-balance text-lg leading-relaxed text-[var(--ink)]/75 md:text-xl">
-        Send a short brief — what you’re making, when you need it, and any
-        links. I’ll reply within 48 hours with a clear yes, no, or a
-        thoughtful counter-proposal.
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:text-lg">
+        Share a concise brief covering what you are building, your target
+        timeline, and any links. Expect a direct reply within 48 hours.
       </p>
     </div>
   </section>
 
-  <section class="mx-auto mt-16 grid max-w-[1400px] grid-cols-12 gap-6 px-5 md:px-10">
-    <div class="col-span-12 md:col-span-5">
-      <div class="border border-[var(--ink)] bg-[var(--bone)]">
-        <div class="flex items-center justify-between border-b border-[var(--ink)] px-6 py-4">
-          <span class="chip bg-[var(--bone)]">Direct channels</span>
-          <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--mute)]">
-            v1.0
-          </span>
-        </div>
-        <dl class="divide-y divide-[var(--rule)]">
+  <section class="mt-12 grid w-full grid-cols-1 gap-8 px-5 md:grid-cols-12 md:px-10 xl:px-14">
+    <div class="space-y-5 md:col-span-5">
+      <div class="rounded-2xl border border-white/10 bg-[#0A0D14] p-6">
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
+          Direct Frequencies
+        </p>
+        <dl class="mt-4 divide-y divide-white/10">
           {channels.map((c) => (
-            <div
-              key={c.k}
-              class="flex items-center justify-between gap-4 px-6 py-5"
-            >
-              <dt class="font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--mute)]">
-                {c.k}
-              </dt>
+            <div class="flex items-center justify-between gap-4 py-4 text-sm">
+              <dt class="font-mono text-xs text-[#8F9BB0]">{c.k}</dt>
               {c.href ? (
                 <a
                   href={c.href}
                   target={c.href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
-                  class="font-serif text-lg italic underline-offset-4 hover:underline"
+                  class="font-medium text-[#F5F7FA] underline-offset-4 hover:text-[#93C5FD] hover:underline"
                 >
                   {c.v}
                 </a>
               ) : (
-                <dd class="font-serif text-lg italic">{c.v}</dd>
+                <dd class="font-medium text-[#F5F7FA]">{c.v}</dd>
               )}
             </div>
           ))}
         </dl>
       </div>
 
-      <div class="mt-6 border border-[var(--ink)] bg-[var(--acid)] p-6">
-        <p class="font-mono text-[11px] uppercase tracking-[0.22em]">
+      <div class="rounded-2xl border border-[#93C5FD]/30 bg-[#93C5FD]/10 p-6">
+        <p class="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
           Availability
         </p>
-        <p class="mt-3 font-serif text-2xl italic leading-tight">
-          Accepting 1–2 new build partnerships this quarter.
+        <p class="mt-2 font-serif text-2xl italic leading-snug text-[#F5F7FA]">
+          Accepting select build partnerships and software or AI engineering
+          roles.
         </p>
       </div>
     </div>
 
-    <div class="col-span-12 md:col-span-7 md:pl-10">
-      <ContactForm client:idle />
+    <div class="md:col-span-7">
+      <ContactForm client:load />
     </div>
   </section>
 
-  <div class="mt-16 md:mt-24">
+  <div class="mt-12">
     <CVSection client:visible />
   </div>
 </Layout>

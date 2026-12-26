@@ -8,29 +8,35 @@ type LogLine = {
   type: "input" | "output" | "system";
 };
 
-/**
- * A retro glassmorphic Terminal Popup component triggered when
- * the terminal icon is clicked in the floating dock.
- */
 export default function TerminalPopup() {
   const [open, setOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const [logs, setLogs] = useState<LogLine[]>([
-    { text: "Initializing Saeful Rohman Terminal v1.0.3...", type: "system" },
-    { text: "Type 'help' to list available commands.", type: "system" },
+    { text: "Singularity Telemetry Shell v3.0", type: "system" },
+    {
+      text: "Type 'help' to inspect commands. Press Esc to close.",
+      type: "system",
+    },
   ]);
   const logEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleOpen = () => setOpen(true);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     window.addEventListener("open-terminal", handleOpen);
-    return () => window.removeEventListener("open-terminal", handleOpen);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("open-terminal", handleOpen);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [open]);
 
@@ -42,7 +48,10 @@ export default function TerminalPopup() {
 
   const handleCommand = (cmd: string) => {
     const trimmed = cmd.trim().toLowerCase();
-    const newLogs = [...logs, { text: `saefulrohman@portfolio:~$ ${cmd}`, type: "input" as const }];
+    const newLogs = [
+      ...logs,
+      { text: `saeful@multiverse:~$ ${cmd}`, type: "input" as const },
+    ];
 
     if (trimmed === "") {
       setLogs(newLogs);
@@ -52,16 +61,24 @@ export default function TerminalPopup() {
     let output = "";
     switch (trimmed) {
       case "help":
-        output = "Available commands:\n  about     - Brief bio of Saeful Rohman\n  stats     - Academic details & GPA\n  projects  - Selected project list\n  clear     - Clear terminal logs\n  exit      - Close terminal window";
+        output =
+          "Available commands:\n  about     : Bio of Saeful Rohman\n  chapters  : Story structure (Void -> Beyond)\n  stats     : Academic details & GPA\n  projects  : Selected shipped artifacts\n  clear     : Clear terminal logs\n  exit      : Close terminal";
         break;
       case "about":
-        output = "Saeful Rohman — Informatics Engineering Graduate.\nSpecialist in fullstack web, mobile app development, game design, and AI autonomous agent pipelines.";
+        output =
+          "Saeful Rohman, Informatics Engineering Graduate.\nFullstack web platforms, mobile apps, game systems, and autonomous AI agent pipelines.";
+        break;
+      case "chapters":
+        output =
+          "00 The Void -> 01 Genesis -> 02 Multiverse -> 03 Incursion -> 04 Singularity -> 05 Event Horizon -> 06 Beyond";
         break;
       case "stats":
-        output = "Degree: Bachelor of Informatics Engineering\nGPA: 3.83 / 4.00 (Cum Laude)\nLocation: Jakarta, Indonesia";
+        output =
+          "Degree: Bachelor of Informatics Engineering\nGPA: 3.83 / 4.00\nLocation: Jakarta, Indonesia (UTC+7)";
         break;
       case "projects":
-        output = "Recent Projects:\n  - FE-ONE AI (Autonomous Agent System)\n  - Atlas Agent (Browser Navigation Automator)\n  - Arcade Hoop (Unity mobile game)";
+        output =
+          "Captured Artifacts:\n  - Autonomous AI Agents & Tool Orchestration\n  - Fullstack Web Platforms\n  - Mobile & Unity/Godot Games\nVisit /work for full case studies.";
         break;
       case "clear":
         setLogs([]);
@@ -70,55 +87,77 @@ export default function TerminalPopup() {
         setOpen(false);
         return;
       default:
-        output = `Command not found: '${trimmed}'. Type 'help' for options.`;
+        output = `Command not found: '${trimmed}'. Type 'help' for available commands.`;
     }
 
     setLogs([...newLogs, { text: output, type: "output" }]);
   };
 
   return (
-    <div 
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Interactive terminal"
       onClick={() => setOpen(false)}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     >
-      <div 
+      <div
         onClick={(e) => e.stopPropagation()}
-        className="flex h-[420px] w-full max-w-2xl flex-col border border-[var(--ink)] bg-[#0c0a0a] shadow-2xl rounded-lg overflow-hidden"
+        className="animate-modal-enter flex h-[420px] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-white/15 bg-[#080B12] shadow-2xl"
       >
-        {/* Terminal Header */}
-        <div className="flex items-center justify-between bg-[#161212] px-4 py-2 border-b border-[var(--ink)]/30">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#0E131F] px-4 py-3">
           <div className="flex items-center gap-2">
-            <span className="h-3 w-3 rounded-full bg-[#f24e1e] cursor-pointer" onClick={() => setOpen(false)} />
-            <span className="h-3 w-3 rounded-full bg-[#ffd21e]" />
-            <span className="h-3 w-3 rounded-full bg-[#88ce02]" />
-            <span className="ml-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--bone)]/50">
-              <FiTerminal /> bash - saefulrohman@terminal
+            <span
+              className="h-2.5 w-2.5 rounded-full bg-[#93C5FD]"
+              aria-hidden="true"
+            />
+            <span className="ml-1 flex items-center gap-2 font-mono text-xs text-[#C7D0DF]">
+              <FiTerminal
+                className="h-3.5 w-3.5 text-[#93C5FD]"
+                aria-hidden="true"
+              />
+              saeful@multiverse
             </span>
           </div>
-          <button onClick={() => setOpen(false)} className="text-[var(--bone)]/60 hover:text-[var(--bone)]">
-            <FiX className="h-4 w-4" />
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close terminal"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#8F9BB0] transition-colors hover:bg-white/10 hover:text-[#F5F7FA]"
+          >
+            <FiX className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Terminal Body */}
-        <div 
+        <div
           onClick={() => inputRef.current?.focus()}
-          className="flex-1 overflow-y-auto p-4 font-mono text-[12px] leading-relaxed text-[#2cfc03] space-y-2 cursor-text bg-black/95"
+          className="flex-1 cursor-text space-y-2 overflow-y-auto bg-[#040507] p-4 font-mono text-xs leading-relaxed"
         >
           {logs.map((log, i) => (
             <div key={i} className="whitespace-pre-wrap">
-              {log.type === "system" && <span className="text-[#a0a0a0]">{log.text}</span>}
-              {log.type === "input" && <span className="text-[var(--bone)]">{log.text}</span>}
-              {log.type === "output" && <span className="text-[#2cfc03]">{log.text}</span>}
+              {log.type === "system" && (
+                <span className="text-[#8F9BB0]">{log.text}</span>
+              )}
+              {log.type === "input" && (
+                <span className="text-[#F5F7FA]">{log.text}</span>
+              )}
+              {log.type === "output" && (
+                <span className="text-[#93C5FD]">{log.text}</span>
+              )}
             </div>
           ))}
           <div ref={logEndRef} />
         </div>
 
-        {/* Terminal Input Footer */}
-        <div className="flex items-center gap-2 bg-[#161212]/50 border-t border-[var(--ink)]/20 px-4 py-2">
-          <span className="font-mono text-[12px] text-[var(--bone)]">saefulrohman@portfolio:~$</span>
+        <div className="flex items-center gap-2 border-t border-white/10 bg-[#0A0D14] px-4 py-3">
+          <label
+            htmlFor="terminal-command-input"
+            className="font-mono text-xs text-[#93C5FD]"
+          >
+            $
+          </label>
           <input
+            id="terminal-command-input"
             ref={inputRef}
             type="text"
             value={inputVal}
@@ -129,8 +168,8 @@ export default function TerminalPopup() {
                 setInputVal("");
               }
             }}
-            className="flex-1 bg-transparent font-mono text-[12px] text-[#2cfc03] focus:outline-none"
-            autoFocus
+            placeholder="Type help, chapters, about, stats, projects..."
+            className="flex-1 bg-transparent font-mono text-xs text-[#F5F7FA] placeholder:text-[#8F9BB0]/60 focus:outline-none"
           />
         </div>
       </div>

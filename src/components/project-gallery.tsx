@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import React, { useState, useEffect } from "react";
-import clsx from "clsx";
 import { FiX, FiMaximize2 } from "react-icons/fi";
 
 type ProjectImage = {
@@ -23,18 +22,17 @@ export default function ProjectGallery({
 
   const displayImages = maxImages ? images.slice(0, maxImages) : images;
 
-  // Esc key listener and body scroll lock
   useEffect(() => {
     if (activeImage) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
-    
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveImage(null);
     };
-    
+
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
@@ -46,58 +44,57 @@ export default function ProjectGallery({
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {displayImages.map((image, index) => {
-          return (
-            <div
-              key={`${image.url}-${index}`}
-              onClick={() => setActiveImage(image.url)}
-              className="group relative overflow-hidden border border-[var(--ink)] bg-[var(--ink)] cursor-zoom-in aspect-[16/10] w-full"
-            >
-              <Image
-                src={image.url}
-                alt={image.alt ?? `${title} showcase screenshot ${index + 1}`}
-                fill
-                className="object-cover transition-transform duration-700 hover:scale-[1.03]"
-                sizes="(max-w-768px) 100vw, (max-w-1200px) 50vw, 33vw"
-              />
-              {/* Hover overlay with maximize icon */}
-              <div className="absolute inset-0 bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-center justify-center">
-                <div className="rounded-full bg-black/40 backdrop-blur-md p-3 text-white border border-white/10 transition-transform duration-300 scale-90 group-hover:scale-100">
-                  <FiMaximize2 className="h-5 w-5" />
-                </div>
-              </div>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {displayImages.map((image, index) => (
+          <button
+            type="button"
+            key={`${image.url}-${index}`}
+            onClick={() => setActiveImage(image.url)}
+            aria-label={`Inspect ${title} image ${index + 1}`}
+            className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0A0D14] text-left transition-colors hover:border-white/25"
+          >
+            <Image
+              src={image.url}
+              alt={image.alt ?? `${title} showcase screenshot ${index + 1}`}
+              fill
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <span className="rounded-full border border-white/20 bg-[#040507]/80 p-3 text-[#F5F7FA] backdrop-blur-sm">
+                <FiMaximize2 className="h-4 w-4" aria-hidden="true" />
+              </span>
             </div>
-          );
-        })}
+          </button>
+        ))}
       </div>
 
-      {/* Lightbox Modal */}
       {activeImage && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} image preview`}
           onClick={() => setActiveImage(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-4 transition-all duration-300"
-          style={{ animation: "fadeIn 0.25s ease-out" }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md"
         >
-          {/* Close button */}
           <button
+            type="button"
             onClick={() => setActiveImage(null)}
-            className="absolute top-5 right-5 z-[110] rounded-full bg-white/10 backdrop-blur-md p-3 text-white border border-white/10 transition-colors hover:bg-white/20"
-            aria-label="Close image popup"
+            className="pressable absolute right-5 top-5 z-[110] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0D14] text-[#F5F7FA] hover:bg-white/15"
+            aria-label="Close image preview"
           >
-            <FiX className="h-5 w-5" />
+            <FiX className="h-5 w-5" aria-hidden="true" />
           </button>
 
-          {/* Lightbox image */}
-          <div 
+          <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-full max-h-full flex items-center justify-center"
+            className="animate-modal-enter relative flex max-h-full max-w-full items-center justify-center"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={activeImage}
-              alt={`${title} screenshot`}
-              className="max-w-[95vw] max-h-[90vh] md:max-w-[90vw] md:max-h-[85vh] object-contain rounded-lg shadow-2xl select-none"
+              alt={`${title} enlarged preview`}
+              className="max-h-[88vh] max-w-[92vw] select-none rounded-xl border border-white/15 object-contain shadow-2xl"
             />
           </div>
         </div>

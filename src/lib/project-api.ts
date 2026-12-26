@@ -226,11 +226,11 @@ export function formatTimeline(startDate?: string, endDate?: string, status?: st
   };
 
   if (startDate && endDate) {
-    return `${formatDate(startDate)} — ${formatDate(endDate)}`;
+    return `${formatDate(startDate)} - ${formatDate(endDate)}`;
   }
   if (startDate) {
     if (status === "in-progress") {
-      return `${formatDate(startDate)} — Present`;
+      return `${formatDate(startDate)} - Present`;
     }
     return `Started ${formatDate(startDate)}`;
   }

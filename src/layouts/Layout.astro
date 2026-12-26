@@ -1,9 +1,7 @@
 ---
 import Nav from "@/components/nav";
 import Footer from "@/components/footer";
-import Cursor from "@/components/cursor";
 import SmoothScroll from "@/components/smooth-scroll";
-import Dock from "@/components/dock";
 import TerminalPopup from "@/components/terminal-popup";
 import "@/styles/globals.css";
 
@@ -13,8 +11,8 @@ interface Props {
 }
 
 const {
-  title = "Saeful Rohman — Fullstack Software Engineer / AI / Game Developer",
-  description = "Portfolio of Saeful Rohman — a fullstack software engineer active in game development and AI engineering building autonomous agents.",
+  title = "Saeful Rohman | Code, Multiverse & Singularity Portfolio",
+  description = "Interactive 3D cosmic storytelling portfolio of Saeful Rohman, a fullstack software engineer building web platforms, mobile apps, games, and autonomous AI agents.",
 } = Astro.props;
 ---
 
@@ -24,14 +22,17 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
-    
+
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content="Saeful Rohman, Software Engineer, Fullstack Developer, AI Engineer, Autonomous Agents, Game Developer, Astro Portfolio, Informatics Engineering" />
+    <meta
+      name="keywords"
+      content="Saeful Rohman, Software Engineer, Fullstack Developer, AI Engineer, Autonomous Agents, Game Developer, Three.js Portfolio, Informatics Engineering"
+    />
     <meta name="author" content="Saeful Rohman" />
     <link rel="canonical" href={Astro.url.pathname} />
 
-    <!-- Open Graph / Facebook -->
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.url} />
     <meta property="og:title" content={title} />
@@ -45,34 +46,37 @@ const {
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Cormorant Garamond (Editorial Cinema), Plus Jakarta Sans (Crisp UI), JetBrains Mono (Cosmic Telemetry) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Favicon link -->
     <link rel="icon" type="image/png" href="/favicon.png" />
 
     <style is:global>
       :root {
-        --font-serif: 'Fraunces', serif;
-        --font-sans: 'Space Grotesk', sans-serif;
-        --font-mono: 'JetBrains Mono', monospace;
+        --font-serif: 'Cormorant Garamond', Georgia, serif;
+        --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       }
     </style>
   </head>
-  <body class="antialiased selection:bg-[var(--ink)] selection:text-[var(--acid)]">
+  <body class="min-h-screen bg-[var(--bg)] text-[var(--ink)] antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--accent-ink)]"
+    >
+      Skip to main content
+    </a>
     <SmoothScroll client:idle />
-    <Cursor client:idle />
-    <Nav client:idle />
-    <main class="relative pb-8 md:pb-32">
+    <Nav client:load />
+    <main id="main-content" class="relative z-10">
       <slot />
     </main>
     <Footer />
-    <Dock client:idle />
     <TerminalPopup client:idle />
   </body>
 </html>

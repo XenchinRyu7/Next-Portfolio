@@ -4,30 +4,28 @@ import { getGalleryItems } from "@/lib/gallery-api";
 import GalleryList from "@/components/gallery-list";
 
 const items = await getGalleryItems({ limit: 100 });
-
-// Sort from oldest to newest (ascending order)
-const sortedItems = [...items].sort((a, b) => a.date.localeCompare(b.date));
+const sortedItems = [...items].sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Layout
-  title="Gallery — Saeful Rohman"
-  description="Chronicles of my speaking engagements, developer workshops, AI research milestones, and tech activities."
+  title="Chronicles | Saeful Rohman"
+  description="Chronicles of speaking engagements, developer workshops, AI research milestones, and community activities."
 >
-  <section class="pt-32 md:pt-40">
-    <div class="mx-auto max-w-[1400px] px-5 md:px-10">
-      <p class="label text-[var(--mute)]">§ Activity Log</p>
-      <h1 class="display-1 mt-6 text-[clamp(3rem,11vw,9rem)]">
-        Moments &
-        <br />
-        <span class="not-italic">captured.</span>
+  <section class="pt-28 md:pt-36">
+    <div class="w-full px-5 md:px-10 xl:px-14">
+      <p class="label text-[#93C5FD]">Field Chronicles</p>
+      <h1 class="display-1 mt-4 text-[clamp(3rem,8vw,6.5rem)]">
+        Moments &amp;{" "}
+        <span class="not-italic text-[#93C5FD]">milestones.</span>
       </h1>
-      <p class="mt-10 max-w-2xl text-balance text-lg leading-relaxed text-[var(--ink)]/75 md:text-xl">
-        A chronicle of my developer community activities, workshops, key speaking events, hackathons, and experimental lab sessions.
+      <p class="mt-5 max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:text-lg">
+        A visual record of developer community workshops, speaking sessions,
+        hackathons, and engineering milestones.
       </p>
     </div>
   </section>
 
-  <section class="mx-auto mt-16 max-w-[1400px] px-5 md:px-10">
+  <section class="mt-12 w-full px-5 pb-20 md:px-10 xl:px-14">
     <GalleryList client:idle initialItems={sortedItems} />
   </section>
 </Layout>
