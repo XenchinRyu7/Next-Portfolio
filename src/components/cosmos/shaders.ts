@@ -123,12 +123,10 @@ void main() {
     dopplerX = dot(p4, camRight);
   }
 
-  // F5 wormhole funnel: particles spiral INWARD (-Z) down a tapering hyperbolic throat as user scrolls down.
+  // F5 wormhole: code glyphs stream past the camera toward emergence.
   vec3 p5 = aP5;
-  p5.z = mod(p5.z + 64.0 - uTime * 1.4 - uWormholeProgress * 24.0, 70.0) - 64.0;
-  float depthNorm5 = clamp((6.0 - p5.z) / 70.0, 0.0, 1.0);
-  float funnelScale = mix(1.42, 0.18, pow(depthNorm5, 0.78));
-  p5.xy = rot(-uTime * 0.15 - depthNorm5 * 3.8) * (p5.xy * funnelScale);
+  p5.z = mod(p5.z + 64.0 + uTime * 6.5, 70.0) - 64.0;
+  p5.xy = rot(uTime * 0.1) * p5.xy;
 
   vec3 pos = p0 * w0 + p1 * w1 + p2 * w2 + p3 * w3 + p4 * w4 + p5 * w5;
 
@@ -163,7 +161,7 @@ void main() {
   float beam = isRing > 0.5 ? 1.05 : clamp(1.0 - 0.62 * dopplerX / max(r4, 0.001), 0.38, 1.65);
   c4 *= beam;
 
-  vec3 c5 = mix(ice, white, aRand.z) * (1.0 + uWarp * 0.35);
+  vec3 c5 = mix(ice, white, aRand.z);
   vColor = c0 * w0 + c1 * w1 + c2 * w2 + c3c * w3 + c4 * w4 + c5 * w5;
 
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
@@ -381,8 +379,8 @@ void main() {
   float t = clamp(rank * 0.62 + uWormholeProgress * 0.38, 0.0, 1.0);
 
   // Quadratic depth curve keeps outer & mid spiral coils spacious in 3D while plunging deep to -36.0 at core
-  float zWh = mix(0.4, -36.0, t * t);
-  float distFromCam = 5.8 - zWh;
+  float zWh = mix(0.2, -36.0, t * t);
+  float distFromCam = 5.4 - zWh;
 
   // Screen-calibrated funnel radius so projected 2D radius traces a smooth golden spiral across the viewport!
   float screenRadiusFrac = mix(0.82, 0.055, pow(t, 0.78));

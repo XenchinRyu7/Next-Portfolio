@@ -94,9 +94,9 @@ const KEYFRAMES: Keyframe[] = [
     collide: 1.0,
     singularity: 0.0,
     wormhole: 1.0,
-    dim: 0.58,
-    camPos: [0.0, 0.0, 5.8],
-    camLook: [0.0, 0.0, -36.0],
+    dim: 0.5,
+    camPos: [0.0, 0.0, 5.4],
+    camLook: [0.0, 0.0, -24.0],
   },
 ];
 
