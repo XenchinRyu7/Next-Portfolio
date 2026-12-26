@@ -18,6 +18,7 @@ export default defineConfig({
     sitemap(),
   ],
   vite: {
+    envPrefix: ["PUBLIC_", "NEXT_PUBLIC_"],
     ssr: {
       noExternal: ["gsap"],
     },

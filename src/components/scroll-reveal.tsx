@@ -1,113 +1,126 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 type Props = {
   children: React.ReactNode;
   className?: string;
-  /** "words" = split headline into words that lift in; "block" = clip-path reveal; "fade" = y-translate + opacity */
   mode?: "words" | "block" | "fade";
   stagger?: number;
   delay?: number;
-  /** "0 bottom" etc — see ScrollTrigger docs */
   start?: string;
 };
 
-/**
- * Scroll-linked reveal primitive. Wraps children and plays an animation
- * the first time the element enters the viewport.
- */
+function splitTextNodes(node: Node) {
+  const children = Array.from(node.childNodes);
+  for (const child of children) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      const text = child.textContent ?? "";
+      if (!text.trim()) continue;
+      const frag = document.createDocumentFragment();
+      text.split(/(\s+)/).forEach((part) => {
+        if (!part.trim()) {
+          frag.appendChild(document.createTextNode(part));
+          return;
+        }
+        const span = document.createElement("span");
+        span.className = "sr-word-inner";
+        span.textContent = part;
+        frag.appendChild(span);
+      });
+      child.parentNode?.replaceChild(frag, child);
+    } else if (child.nodeType === Node.ELEMENT_NODE) {
+      splitTextNodes(child);
+    }
+  }
+}
+
 export default function ScrollReveal({
   children,
   className,
   mode = "fade",
-  stagger = 0.05,
+  stagger = 0.045,
   delay = 0,
-  start = "top 80%",
+  start = "top 86%",
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-    if (reduce) {
-      gsap.set(el, { clearProps: "all" });
-      return;
-    }
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reduce) return;
 
-    let ctx: gsap.Context | undefined;
+    let disposed = false;
+    let revertCtx: (() => void) | undefined;
 
-    if (mode === "words") {
-      // Split each direct text node child into word-spans. We use inline-block
-      // (NOT overflow:hidden) so italic serifs with horizontal overhang aren't
-      // clipped. The reveal effect reads as a staggered rise-in via y + opacity.
-      const headings = el.querySelectorAll("h1, h2, h3, p[data-split]");
-      headings.forEach((h) => {
-        if (h.getAttribute("data-split-done") === "1") return;
-        const txt = h.textContent ?? "";
-        h.textContent = "";
-        txt.split(/(\s+)/).forEach((word) => {
-          if (!word.trim()) {
-            h.appendChild(document.createTextNode(word));
-            return;
-          }
-          const span = document.createElement("span");
-          span.className = "sr-word-inner";
-          span.style.display = "inline-block";
-          span.style.willChange = "transform, opacity";
-          span.textContent = word;
-          h.appendChild(span);
+    (async () => {
+      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/dist/ScrollTrigger"),
+      ]);
+
+      if (disposed || !ref.current) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      if (mode === "words") {
+        const headings = el.querySelectorAll("h1, h2, h3, p[data-split]");
+        headings.forEach((h) => {
+          if (h.getAttribute("data-split-done") === "1") return;
+          splitTextNodes(h);
+          h.setAttribute("data-split-done", "1");
         });
-        h.setAttribute("data-split-done", "1");
-      });
 
-      ctx = gsap.context(() => {
-        gsap.from(el.querySelectorAll(".sr-word-inner"), {
-          y: "1.15em",
-          rotate: 2,
-          opacity: 0,
-          duration: 1.1,
-          ease: "power3.out",
-          stagger,
-          delay,
-          scrollTrigger: { trigger: el, start, once: true },
-        });
-      }, el);
-    } else if (mode === "block") {
-      ctx = gsap.context(() => {
-        gsap.from(el, {
-          clipPath: "inset(100% 0 0 0)",
-          opacity: 0,
-          duration: 1.2,
-          ease: "power3.out",
-          delay,
-          scrollTrigger: { trigger: el, start, once: true },
-        });
-      }, el);
-    } else {
-      const targets = el.children.length > 0 ? el.children : [el];
-      ctx = gsap.context(() => {
-        gsap.from(targets, {
-          y: 40,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power3.out",
-          stagger,
-          delay,
-          scrollTrigger: { trigger: el, start, once: true },
-        });
-      }, el);
-    }
+        const ctx = gsap.context(() => {
+          gsap.from(el.querySelectorAll(".sr-word-inner"), {
+            y: "0.7em",
+            opacity: 0,
+            duration: 0.85,
+            ease: "power3.out",
+            stagger,
+            delay,
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: el, start, once: true },
+          });
+        }, el);
+        revertCtx = () => ctx.revert();
+      } else if (mode === "block") {
+        const ctx = gsap.context(() => {
+          gsap.from(el, {
+            clipPath: "inset(100% 0 0 0)",
+            opacity: 0,
+            duration: 0.95,
+            ease: "power3.out",
+            delay,
+            scrollTrigger: { trigger: el, start, once: true },
+          });
+        }, el);
+        revertCtx = () => ctx.revert();
+      } else {
+        const targets = el.children.length > 0 ? el.children : [el];
+        const ctx = gsap.context(() => {
+          gsap.from(targets, {
+            y: 28,
+            opacity: 0,
+            duration: 0.85,
+            ease: "power3.out",
+            stagger,
+            delay,
+            clearProps: "transform,opacity",
+            scrollTrigger: { trigger: el, start, once: true },
+          });
+        }, el);
+        revertCtx = () => ctx.revert();
+      }
+    })();
 
-    return () => ctx?.revert();
+    return () => {
+      disposed = true;
+      revertCtx?.();
+    };
   }, [mode, stagger, delay, start]);
 
   return (

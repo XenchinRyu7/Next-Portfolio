@@ -179,11 +179,11 @@ function mapApiProject(
 }
 
 function getApiBaseUrl() {
-  return (
-    process.env.PORTFOLIO_API_URL ??
-    process.env.NEXT_PUBLIC_PORTFOLIO_API_URL ??
-    DEFAULT_API_BASE_URL
-  ).replace(/\/$/, "");
+  const envUrl =
+    typeof process !== "undefined"
+      ? process.env.PORTFOLIO_API_URL ?? process.env.NEXT_PUBLIC_PORTFOLIO_API_URL
+      : undefined;
+  return (envUrl ?? DEFAULT_API_BASE_URL).replace(/\/$/, "");
 }
 
 function inferKind(apiProject: ApiProject): Project["kind"] {
@@ -226,11 +226,11 @@ export function formatTimeline(startDate?: string, endDate?: string, status?: st
   };
 
   if (startDate && endDate) {
-    return `${formatDate(startDate)} — ${formatDate(endDate)}`;
+    return `${formatDate(startDate)} - ${formatDate(endDate)}`;
   }
   if (startDate) {
     if (status === "in-progress") {
-      return `${formatDate(startDate)} — Present`;
+      return `${formatDate(startDate)} - Present`;
     }
     return `Started ${formatDate(startDate)}`;
   }

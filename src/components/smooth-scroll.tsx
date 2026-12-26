@@ -1,39 +1,56 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 export default function SmoothScroll() {
   useEffect(() => {
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     if (reduce) return;
+    // Touch devices already have native momentum scrolling; skip Lenis and its
+    // permanent 60fps ticker so phones spend that budget on the 3D scene.
+    if (window.matchMedia?.("(pointer: coarse)").matches) return;
 
-    const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.1,
-      wheelMultiplier: 1,
-    });
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
 
-    // Keep ScrollTrigger in sync with Lenis
-    lenis.on("scroll", ScrollTrigger.update);
+    (async () => {
+      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] =
+        await Promise.all([
+          import("lenis"),
+          import("gsap"),
+          import("gsap/dist/ScrollTrigger"),
+        ]);
 
-    const tickerFn = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tickerFn);
-    gsap.ticker.lagSmoothing(0);
+      if (disposed) return;
+      gsap.registerPlugin(ScrollTrigger);
+
+      const lenis = new Lenis({
+        duration: 1.15,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.1,
+        wheelMultiplier: 1,
+      });
+
+      lenis.on("scroll", ScrollTrigger.update);
+
+      const tickerFn = (time: number) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(tickerFn);
+      gsap.ticker.lagSmoothing(0);
+
+      cleanup = () => {
+        gsap.ticker.remove(tickerFn);
+        lenis.destroy();
+      };
+    })();
 
     return () => {
-      gsap.ticker.remove(tickerFn);
-      lenis.destroy();
+      disposed = true;
+      cleanup?.();
     };
   }, []);
 

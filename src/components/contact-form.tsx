@@ -2,12 +2,25 @@
 
 import { useState } from "react";
 import clsx from "clsx";
+import { FiCheck, FiCopy, FiExternalLink, FiMail } from "react-icons/fi";
 
-type Status = "idle" | "sending" | "sent";
+type Status = "idle" | "sending" | "sent-api" | "sent-mailto" | "error";
+
+type PreparedBrief = {
+  subject: string;
+  body: string;
+  mailtoHref: string;
+  gmailHref: string;
+};
+
+const TARGET_EMAIL = "work@saefulrohman.dev";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
+  const [errorMessage, setErrorMessage] = useState<string>("");
   const [kind, setKind] = useState<string>("Fullstack");
+  const [prepared, setPrepared] = useState<PreparedBrief | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const options = [
     "Mobile",
@@ -20,17 +33,62 @@ export default function ContactForm() {
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorMessage("");
+    setCopied(false);
     setStatus("sending");
+
     const form = e.currentTarget;
     const data = new FormData(form);
 
-    const name = data.get("name") as string;
-    const company = data.get("company") as string;
-    const budget = data.get("budget") as string;
-    const timeline = data.get("timeline") as string;
-    const message = data.get("message") as string;
+    const name = ((data.get("name") as string) || "").trim();
+    const email = ((data.get("email") as string) || "").trim();
+    const company = ((data.get("company") as string) || "").trim();
+    const budget = ((data.get("budget") as string) || "").trim();
+    const timeline = ((data.get("timeline") as string) || "").trim();
+    const message = ((data.get("message") as string) || "").trim();
 
-    const web3formsKey = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
+    if (!name || !email || !message) {
+      setStatus("error");
+      setErrorMessage(
+        "Please fill in your name, reply email, and project brief."
+      );
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus("error");
+      setErrorMessage("Please enter a valid email address so I can reply.");
+      return;
+    }
+
+    const subject = `Project Brief [${kind}] from ${name}`;
+    const bodyLines = [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      company ? `Company / Team: ${company}` : null,
+      `Realm: ${kind}`,
+      budget ? `Budget: ${budget}` : null,
+      timeline ? `Timeline: ${timeline}` : null,
+      "",
+      "Brief:",
+      message,
+    ].filter((line): line is string => line !== null);
+    const body = bodyLines.join("\n");
+
+    const encSubject = encodeURIComponent(subject);
+    const encBody = encodeURIComponent(body);
+    const mailtoHref = `mailto:${TARGET_EMAIL}?subject=${encSubject}&body=${encBody}`;
+    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      TARGET_EMAIL
+    )}&su=${encSubject}&body=${encBody}`;
+
+    const rawKey = (
+      import.meta.env.NEXT_PUBLIC_WEB3FORMS_KEY ||
+      import.meta.env.PUBLIC_WEB3FORMS_KEY ||
+      ""
+    ).trim();
+    const web3formsKey =
+      rawKey && rawKey !== "[SENSITIVE]" ? rawKey : undefined;
 
     if (web3formsKey) {
       try {
@@ -42,8 +100,10 @@ export default function ContactForm() {
           },
           body: JSON.stringify({
             access_key: web3formsKey,
-            subject: `New Portfolio Brief from ${name || "Visitor"}`,
-            from_name: name || "Portfolio Contact",
+            subject,
+            from_name: name,
+            email,
+            replyto: email,
             name,
             company,
             kind,
@@ -55,52 +115,102 @@ export default function ContactForm() {
 
         const result = await response.json();
         if (result.success) {
-          setStatus("sent");
+          setPrepared({ subject, body, mailtoHref, gmailHref });
+          setStatus("sent-api");
           form.reset();
           return;
         }
       } catch (err) {
-        console.error("Web3Forms error, falling back to mailto", err);
+        console.warn("Web3Forms unavailable, routing directly via email:", err);
       }
     }
 
-    // Fallback if key is missing or request fails
-    const params = new URLSearchParams();
-    params.set("subject", `Project brief — ${kind}`);
-    params.set(
-      "body",
-      `Name: ${name || ""}\nCompany: ${company || ""}\nKind: ${kind}\nBudget: ${budget || ""}\nTimeline: ${timeline || ""}\n\n${message || ""}`
-    );
-
-    window.location.href = `mailto:saefulrohmandevelopers@gmail.com?${params.toString()}`;
-    setStatus("sent");
+    // Direct email dispatch to work@saefulrohman.dev
+    setPrepared({ subject, body, mailtoHref, gmailHref });
+    setStatus("sent-mailto");
+    window.location.href = mailtoHref;
   };
 
-  if (status === "sent") {
+  const handleCopy = async () => {
+    if (!prepared) return;
+    try {
+      await navigator.clipboard.writeText(
+        `To: ${TARGET_EMAIL}\nSubject: ${prepared.subject}\n\n${prepared.body}`
+      );
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  if (status === "sent-api" || status === "sent-mailto") {
     return (
-      <div className="flex flex-col items-center justify-center border border-[var(--ink)] bg-[var(--bone)] p-12 text-center min-h-[400px]">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--acid)] text-[var(--ink)]">
-          <svg
-            className="h-8 w-8 animate-bounce"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
+      <div className="cosmic-panel flex min-h-[420px] flex-col items-center justify-center rounded-2xl p-8 text-center md:p-10">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full border border-[#93C5FD]/40 bg-[#93C5FD]/15 text-[#93C5FD]">
+          <FiCheck className="h-7 w-7" aria-hidden="true" />
         </div>
-        <h3 className="mt-8 font-serif text-3xl italic text-[var(--ink)]">
-          Message Dispatched.
+
+        <h3 className="mt-6 font-serif text-3xl italic text-[#F5F7FA] md:text-4xl">
+          {status === "sent-api"
+            ? "Transmission delivered."
+            : "Brief ready to send."}
         </h3>
-        <p className="mt-4 max-w-sm text-balance text-[14px] leading-relaxed text-[var(--ink)]/75">
-          Your brief has been successfully routed. I usually reply within 24 hours. Let&apos;s build something alive.
+
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-[#C7D0DF]">
+          {status === "sent-api" ? (
+            <>
+              Your brief has been routed straight to{" "}
+              <span className="font-mono text-[#93C5FD]">{TARGET_EMAIL}</span>.
+              Expect a direct reply within 48 hours.
+            </>
+          ) : (
+            <>
+              Your email client was opened prefilled to{" "}
+              <span className="font-mono text-[#93C5FD]">{TARGET_EMAIL}</span>.
+              If no desktop mail app opened, send directly via Gmail or copy
+              below:
+            </>
+          )}
         </p>
+
+        {prepared && (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href={prepared.gmailHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="pressable inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F5F7FA] px-6 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD]"
+            >
+              <span>Send via Gmail</span>
+              <FiExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+
+            <a
+              href={prepared.mailtoHref}
+              className="pressable inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60"
+            >
+              <FiMail className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
+              <span>Open Mail App</span>
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="pressable inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 font-mono text-xs uppercase tracking-[0.14em] text-[#C7D0DF] hover:border-white/30 hover:text-[#F5F7FA]"
+            >
+              <FiCopy className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
+              <span>{copied ? "Copied!" : "Copy brief"}</span>
+            </button>
+          </div>
+        )}
+
         <button
+          type="button"
           onClick={() => setStatus("idle")}
-          className="mt-8 inline-flex items-center gap-2 border border-[var(--ink)] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.22em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--bone)]"
+          className="mt-7 font-mono text-xs uppercase tracking-[0.14em] text-[#8F9BB0] underline-offset-4 hover:text-[#F5F7FA] hover:underline"
         >
-          Send another brief
+          Write another brief
         </button>
       </div>
     );
@@ -109,67 +219,105 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="border border-[var(--ink)] bg-[var(--bone)] p-6 md:p-8"
+      className="cosmic-panel rounded-2xl p-6 md:p-8"
+      noValidate
     >
-      <div className="flex items-center justify-between border-b border-[var(--ink)] pb-4">
-        <span className="chip">Brief</span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--mute)]">
+      <div className="flex items-center justify-between border-b border-white/10 pb-4">
+        <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
+          Project Brief &rarr; {TARGET_EMAIL}
+        </span>
+        <span className="font-mono text-xs text-[#8F9BB0]">
           {status === "idle" && "Ready"}
-          {status === "sending" && "Dispatching…"}
+          {status === "sending" && "Routing..."}
+          {status === "error" && "Check fields"}
         </span>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 py-6 md:grid-cols-2">
+      {status === "error" && errorMessage && (
+        <div
+          role="alert"
+          className="mt-5 rounded-lg border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+        >
+          {errorMessage}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 py-6 md:grid-cols-2">
         <Field label="Name" name="name" placeholder="Your full name" required />
-        <Field label="Company" name="company" placeholder="Optional" />
+        <Field
+          label="Your Email"
+          name="email"
+          type="email"
+          placeholder="you@domain.com"
+          required
+        />
       </div>
 
-      <div>
-        <label className="label text-[var(--mute)]">Project kind</label>
+      <div className="mb-6">
+        <Field
+          label="Company or Team"
+          name="company"
+          placeholder="Optional (startup, studio, or organization)"
+        />
+      </div>
+
+      <fieldset>
+        <legend className="font-mono text-xs uppercase tracking-[0.16em] text-[#8F9BB0]">
+          Project Realm
+        </legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {options.map((o) => (
             <button
               type="button"
               key={o}
               onClick={() => setKind(o)}
+              aria-pressed={kind === o}
               className={clsx(
-                "border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors",
+                "pressable min-h-[40px] rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em]",
                 kind === o
-                  ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bone)]"
-                  : "border-[var(--ink)] bg-[var(--bone)] hover:bg-[var(--ink)] hover:text-[var(--bone)]"
+                  ? "border-[#93C5FD]/60 bg-[#93C5FD]/15 text-[#BFDBFE]"
+                  : "border-white/15 bg-[#040507] text-[#C7D0DF] hover:border-white/30 hover:text-[#F5F7FA]"
               )}
             >
               {o}
             </button>
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Field label="Budget" name="budget" placeholder="e.g. $5k — $20k" />
-        <Field label="Timeline" name="timeline" placeholder="e.g. Q3 2026" />
+      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <Field label="Budget Range" name="budget" placeholder="e.g. $5k - $15k" />
+        <Field label="Target Timeline" name="timeline" placeholder="e.g. Q1 2027" />
       </div>
 
       <div className="mt-6">
-        <label className="label text-[var(--mute)]">The brief</label>
+        <label
+          htmlFor="brief-message"
+          className="block font-mono text-xs uppercase tracking-[0.16em] text-[#8F9BB0]"
+        >
+          Brief Details *
+        </label>
         <textarea
+          id="brief-message"
           name="message"
-          rows={6}
+          rows={5}
           required
-          placeholder="What are you building? What’s the stretch goal? Anything weird and specific is great."
-          className="mt-3 block w-full resize-none border border-[var(--ink)] bg-[var(--bone)] p-4 font-sans text-base outline-none placeholder:text-[var(--mute)] focus:bg-[var(--acid)]/20"
+          placeholder="Describe what you are building, key goals, and any links."
+          className="mt-2.5 block w-full resize-y rounded-xl border border-white/15 bg-[#040507] p-4 text-sm text-[#F5F7FA] placeholder:text-[#8F9BB0]/60 focus:border-[#93C5FD] focus:outline-none"
         />
       </div>
 
-      <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-[var(--rule)] pt-6 md:flex-row md:items-center">
-        <p className="max-w-md font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--mute)]">
-          Submitting opens your email client with a prefilled message.
+      <div className="mt-7 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
+        <p className="max-w-xs text-xs leading-relaxed text-[#8F9BB0]">
+          Routes directly to{" "}
+          <span className="font-mono text-[#C7D0DF]">{TARGET_EMAIL}</span>.
         </p>
         <button
           type="submit"
-          className="inline-flex items-center gap-3 border border-[var(--ink)] bg-[var(--ink)] px-6 py-4 font-mono text-[11px] uppercase tracking-[0.22em] text-[var(--bone)] transition-colors hover:bg-[var(--acid)] hover:text-[var(--ink)]"
+          disabled={status === "sending"}
+          className="pressable inline-flex min-h-[46px] items-center justify-center rounded-full bg-[#F5F7FA] px-7 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD]"
         >
-          {status === "sending" ? "Dispatching…" : "Send the brief →"}
+          {status === "sending" ? "Routing..." : "Send project brief"}
         </button>
       </div>
     </form>
@@ -179,26 +327,31 @@ export default function ContactForm() {
 function Field({
   label,
   name,
+  type = "text",
   placeholder,
   required,
 }: {
   label: string;
   name: string;
+  type?: "text" | "email";
   placeholder?: string;
   required?: boolean;
 }) {
   return (
     <div>
-      <label className="label text-[var(--mute)]" htmlFor={name}>
-        {label}
+      <label
+        htmlFor={name}
+        className="block font-mono text-xs uppercase tracking-[0.16em] text-[#8F9BB0]"
+      >
+        {label} {required ? "*" : ""}
       </label>
       <input
         id={name}
         name={name}
-        type="text"
+        type={type}
         placeholder={placeholder}
         required={required}
-        className="mt-3 block w-full border-b border-[var(--ink)] bg-transparent py-2 font-sans text-lg outline-none placeholder:text-[var(--mute)] focus:border-[var(--plum)]"
+        className="mt-2.5 block min-h-[44px] w-full rounded-xl border border-white/15 bg-[#040507] px-3.5 py-2.5 text-sm text-[#F5F7FA] placeholder:text-[#8F9BB0]/60 focus:border-[#93C5FD] focus:outline-none"
       />
     </div>
   );

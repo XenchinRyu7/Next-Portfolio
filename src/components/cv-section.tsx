@@ -1,86 +1,57 @@
 "use client";
 
 import React from "react";
-import { FiDownload, FiFileText } from "react-icons/fi";
+import { FiDownload, FiExternalLink, FiFileText } from "react-icons/fi";
+import CosmicCard from "@/components/cosmos/cosmic-card";
 
 export default function CVSection() {
   return (
-    <section className="relative mx-auto max-w-[1400px] px-5 py-24 md:px-10 border-t border-[var(--rule)]">
-      {/* Background glow */}
-      <div 
-        className="absolute right-0 top-0 -z-10 h-72 w-72 rounded-full opacity-[0.06] blur-3xl pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, var(--plum) 0%, transparent 70%)"
-        }}
-      />
-      
-      <div className="grid grid-cols-12 gap-8 items-center">
-        {/* Text Area */}
-        <div className="col-span-12 md:col-span-6">
-          <p className="label text-[var(--mute)]">§ Credentials</p>
-          <h2 className="display-1 mt-6 text-[clamp(2.5rem,7vw,5.5rem)] leading-none">
-            Curriculum
-            <br />
-            <span className="italic">Vitae.</span>
-          </h2>
-          <p className="mt-6 max-w-md text-balance text-[14px] leading-relaxed text-[var(--ink)]/75">
-            My full professional trajectory, core stack proficiency, academic honors, and engineering accomplishments compiled in a single comprehensive PDF document.
-          </p>
-        </div>
-
-        {/* Interactive Download Card */}
-        <div className="col-span-12 md:col-span-6 flex justify-center md:justify-end">
-          
-          <div
-            className="group relative w-full max-w-md flex flex-col justify-between rounded-xl border border-[var(--ink)] bg-[var(--bone)] p-6 transition-all duration-300 hover:shadow-2xl"
-          >
-            {/* Holographic glowing background ring */}
-            <div 
-              className="absolute inset-0 -z-10 rounded-xl opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-60"
-              style={{
-                background: "radial-gradient(circle at 80% 20%, var(--plum) 0%, transparent 60%)"
-              }}
-            />
-            
-            <div className="flex justify-between items-start">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-[var(--ink)]/10 bg-[var(--ink)]/[0.02] text-[var(--ink)]">
-                <FiFileText className="h-6 w-6" />
+    <section
+      suppressHydrationWarning
+      className="border-t border-white/10 py-16 md:py-24"
+    >
+      <div className="w-full px-5 md:px-10 xl:px-14">
+        <CosmicCard
+          maxTilt={2}
+          className="cosmic-panel rounded-3xl p-6 md:p-10 xl:p-12"
+        >
+          <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
+            <div className="md:col-span-7">
+              <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
+                <FiFileText className="h-4 w-4" aria-hidden="true" />
+                <span>Curriculum Vitae</span>
               </div>
-              <span className="font-mono text-[9px] uppercase tracking-wider text-[var(--mute)] px-3 py-1 rounded-full border border-[var(--ink)]/10 bg-[var(--bone)] shadow-sm">
-                Primary Asset
-              </span>
-            </div>
-
-            <div className="mt-12">
-              <h4 className="font-serif text-2xl italic text-[var(--ink)] leading-tight">
-                Curriculum Vitae
-              </h4>
-              <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[var(--ink)]/50">
-                PDF &bull; 82 KB
+              <h3 className="mt-3 font-serif text-3xl italic text-[#F5F7FA] md:text-4xl">
+                Complete engineering dossier in one PDF.
+              </h3>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#C7D0DF] md:text-base">
+                Full career trajectory, core technical stack, Informatics
+                Engineering degree (GPA 3.83), and shipped systems across web,
+                mobile, games, and autonomous AI.
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 gap-3 border-t border-[var(--ink)]/10 pt-6">
+            <div className="flex flex-col gap-3 sm:flex-row md:col-span-5 md:justify-end">
               <a
                 href="/files/Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--bone)] py-3 font-mono text-[10px] uppercase tracking-[0.2em] transition-colors hover:bg-[var(--ink)] hover:text-[var(--bone)]"
+                className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-white/35"
               >
-                View
+                <FiExternalLink className="h-4 w-4" aria-hidden="true" />
+                <span>Preview PDF</span>
               </a>
               <a
                 href="/files/Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
                 download="Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
-                className="flex items-center justify-center gap-2 border border-[var(--ink)] bg-[var(--ink)] py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--bone)] transition-all duration-300 hover:bg-[var(--acid)] hover:text-[var(--ink)] group-hover:-translate-y-0.5"
+                className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-6 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD]"
               >
-                <FiDownload className="h-3.5 w-3.5" />
-                Download
+                <FiDownload className="h-4 w-4" aria-hidden="true" />
+                <span>Download CV</span>
               </a>
             </div>
           </div>
-
-        </div>
+        </CosmicCard>
       </div>
     </section>
   );

@@ -11,12 +11,12 @@ export type JourneyStage = {
 export const journey: JourneyStage[] = [
   {
     id: "high-school",
-    year: "2019 — 2022",
-    tag: "Level 01 · Origin",
+    year: "2019 - 2022",
+    tag: "Node 01 · First Spark",
     title: "High School",
-    place: "SMA · Computer & Informatics track",
+    place: "SMA · Computer & Informatics Track",
     description:
-      "Started the journey self-teaching HTML, CSS, JavaScript and Android basics. Hackathon club nights, discovering version control, falling in love with the moment code starts talking back.",
+      "Started self-teaching HTML, CSS, JavaScript, and Android basics. Late-night hackathon clubs, learning version control, and building a school information system from scratch.",
     highlights: [
       "First Android app",
       "Self-taught JS & Git",
@@ -25,58 +25,58 @@ export const journey: JourneyStage[] = [
   },
   {
     id: "mahasiswa",
-    year: "2022 — 2026",
-    tag: "Level 02 · Expansion",
-    title: "Graduate — Informatics Engineering",
+    year: "2022 - 2026",
+    tag: "Node 02 · Constellation",
+    title: "Graduate in Informatics Engineering",
     place: "Teknik Informatika · GPA 3.83",
     description:
-      "Graduated with a GPA of 3.83 in Informatics Engineering. Formal grounding in algorithms, systems, networking and software engineering. Shipped real products: mobile apps, fullstack platforms, and small games built in Unity/Godot.",
+      "Graduated with a 3.83 GPA in Informatics Engineering. Formal grounding in algorithms, systems, networking, and software architecture while shipping mobile apps, fullstack platforms, and Unity/Godot games.",
     highlights: [
       "Graduated with GPA 3.83",
-      "Data Structures · Algorithms · DB",
-      "Fullstack capstone projects",
+      "Algorithms, Systems & DB",
+      "Fullstack capstone builds",
     ],
   },
   {
     id: "apprenticeship",
     year: "2024",
-    tag: "Level 03 · Apprenticeship",
-    title: "Apprenticeship / Magang",
-    place: "Industry placement — Software Engineering",
+    tag: "Node 03 · Field Orbit",
+    title: "Software Engineering Apprenticeship",
+    place: "Industry Placement · Production Team",
     description:
-      "Worked inside a real engineering team shipping production software. Code reviews, CI/CD, design handoffs, shipping incremental value, and learning how startups actually run.",
+      "Worked inside a production engineering team shipping live software. Code reviews, CI/CD pipelines, design handoffs, incremental releases, and startup execution.",
     highlights: [
       "Production deploys",
-      "Agile · Scrum",
+      "Agile & Scrum",
       "Cross-functional handoffs",
     ],
   },
   {
     id: "ai-engineer",
-    year: "2024 — Now",
-    tag: "Level 04 · AI Engineering",
+    year: "2024 - Present",
+    tag: "Node 04 · Autonomous Shift",
     title: "AI Engineer & Automation Builder",
-    place: "Agents · LLM pipelines · Automation",
+    place: "Agents · LLM Pipelines · Tool-Use",
     description:
-      "Building autonomous AI agents, retrieval systems, and orchestration flows — glueing LLMs to tools, browsers and business logic. Automations that quietly replace whole workflows.",
+      "Architecting autonomous AI agents, retrieval pipelines, and orchestration flows that connect language models to browsers, APIs, and real business logic.",
     highlights: [
       "AI agent orchestration",
-      "RAG / tool-use",
+      "RAG & tool-use",
       "Workflow automation",
     ],
   },
   {
     id: "mastery",
-    year: "The Boss Level",
-    tag: "Level 05 · Ongoing",
+    year: "Ongoing",
+    tag: "Node 05 · Convergence",
     title: "Shipping at the Intersection",
-    place: "Mobile · Fullstack · Game · AI",
+    place: "Mobile · Fullstack · Games · AI",
     description:
-      "Operating at the intersection of product, engineering and AI. Designing systems end-to-end — from the DB schema and the API, to the screen, the motion, and the model prompt.",
+      "Operating across product design, systems engineering, and AI. Designing end-to-end from relational schema and API contracts to tactile motion and agent prompts.",
     highlights: [
-      "Systems thinking",
-      "Design × engineering",
-      "Velocity without drama",
+      "Systems architecture",
+      "Design engineering",
+      "High-velocity delivery",
     ],
   },
 ];
