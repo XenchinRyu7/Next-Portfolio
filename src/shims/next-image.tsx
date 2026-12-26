@@ -30,6 +30,12 @@ const Image: React.FC<ImageProps> = ({
       }
     : {};
 
+  // React 18 expects the lowercase HTML attribute; passing `fetchPriority`
+  // triggers a server warning and may drop the hint.
+  const priorityAttrs: Record<string, string> = priority
+    ? { fetchpriority: "high" }
+    : {};
+
   return (
     <img
       src={src}
@@ -38,7 +44,7 @@ const Image: React.FC<ImageProps> = ({
       height={height}
       loading={loading ?? (priority ? "eager" : "lazy")}
       decoding={decoding ?? "async"}
-      fetchPriority={priority ? "high" : undefined}
+      {...priorityAttrs}
       {...props}
       className={className}
       style={{ ...style, ...props.style }}

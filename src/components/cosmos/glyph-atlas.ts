@@ -11,7 +11,12 @@ const GLYPHS = [
  * Builds a 4x4 monochrome alpha glyph texture atlas so close particles
  * resolve into sharp programming & mathematical symbols in 3D space.
  */
-export function createGlyphAtlas(THREE: typeof THREE_NS): THREE_NS.CanvasTexture {
+type ThreeCanvasApi = Pick<
+  typeof THREE_NS,
+  "CanvasTexture" | "LinearFilter"
+>;
+
+export function createGlyphAtlas(THREE: ThreeCanvasApi): THREE_NS.CanvasTexture {
   const size = 256;
   const cells = 4;
   const cell = size / cells;

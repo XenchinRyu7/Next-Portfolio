@@ -64,30 +64,49 @@ export async function getAdjacentShowcaseProjects(slug: string): Promise<{
   };
 }
 
+const PROJECTS_TTL_MS = 60_000;
+let projectsCache: { data: ApiProject[]; expires: number } | null = null;
+let projectsInFlight: Promise<ApiProject[]> | null = null;
+
 async function fetchProjectsFromApi(): Promise<ApiProject[]> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const response = await fetch(`${getApiBaseUrl()}/api/projects?limit=100`, {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-
-    if (!response.ok) return [];
-
-    const json = (await response.json()) as ApiResponse<ApiProject[]>;
-
-    if (json.status !== "success" || !Array.isArray(json.data)) {
-      return [];
-    }
-
-    return json.data;
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timeout);
+  if (projectsCache && projectsCache.expires > Date.now()) {
+    return projectsCache.data;
   }
+  if (projectsInFlight) return projectsInFlight;
+
+  projectsInFlight = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/api/projects?limit=100`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      if (!response.ok) return [];
+
+      const json = (await response.json()) as ApiResponse<ApiProject[]>;
+
+      if (json.status !== "success" || !Array.isArray(json.data)) {
+        return [];
+      }
+
+      projectsCache = {
+        data: json.data,
+        expires: Date.now() + PROJECTS_TTL_MS,
+      };
+      return json.data;
+    } catch {
+      return [];
+    } finally {
+      clearTimeout(timeout);
+    }
+  })().finally(() => {
+    projectsInFlight = null;
+  });
+
+  return projectsInFlight;
 }
 
 function mergeBackendWithLocal(apiProjects: ApiProject[]) {

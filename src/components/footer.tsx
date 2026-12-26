@@ -92,7 +92,7 @@ export default function Footer() {
           <p className="font-mono uppercase tracking-[0.14em]">
             &copy; {new Date().getFullYear()} Saeful Rohman &middot; Jakarta, Indonesia (UTC+7)
           </p>
-          <p className="font-serif text-4xl italic leading-none text-white/15 md:text-6xl">
+          <p className="font-serif text-4xl italic leading-none text-white/40 md:text-6xl">
             singularity.
           </p>
         </div>

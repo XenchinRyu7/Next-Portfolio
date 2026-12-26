@@ -16,15 +16,8 @@ export default function SmoothScroll() {
     let cleanup: (() => void) | undefined;
 
     (async () => {
-      const [{ default: Lenis }, { gsap }, { ScrollTrigger }] =
-        await Promise.all([
-          import("lenis"),
-          import("gsap"),
-          import("gsap/dist/ScrollTrigger"),
-        ]);
-
+      const { default: Lenis } = await import("lenis");
       if (disposed) return;
-      gsap.registerPlugin(ScrollTrigger);
 
       const lenis = new Lenis({
         duration: 1.15,
@@ -34,16 +27,13 @@ export default function SmoothScroll() {
         wheelMultiplier: 1,
       });
 
-      lenis.on("scroll", ScrollTrigger.update);
-
-      const tickerFn = (time: number) => {
-        lenis.raf(time * 1000);
-      };
-      gsap.ticker.add(tickerFn);
-      gsap.ticker.lagSmoothing(0);
+      let rafId = requestAnimationFrame(function loop(time: number) {
+        lenis.raf(time);
+        rafId = requestAnimationFrame(loop);
+      });
 
       cleanup = () => {
-        gsap.ticker.remove(tickerFn);
+        cancelAnimationFrame(rafId);
         lenis.destroy();
       };
     })();

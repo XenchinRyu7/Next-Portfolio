@@ -10,7 +10,7 @@ import {
   GALAXY_TINTS,
 } from "./story-state";
 
-type ThreeModule = typeof THREE_NS;
+type ThreeModule = typeof import("./three-lite");
 
 /** Device budget: fewer particles + lower pixel ratio on phones and weak CPUs. */
 function getBudget() {
@@ -22,7 +22,10 @@ function getBudget() {
   // Visual density matches the original look; savings come from shader/compositor
   // fixes plus adaptive pixel ratio, not from thinning out the universe.
   if (w < 768 || coarse) {
-    return { tier: "mobile", particles: 7500, stars: 900, pr: Math.min(dpr, 1.5), size: 2.6, minPr: 0.9 };
+    // Keep the full 14k universe density on phones too; the shader now only
+    // evaluates the 2 active formations per vertex, so density is cheap.
+    // Adaptive DPR protects frame rate on weaker GPUs instead of thinning stars.
+    return { tier: "mobile", particles: 14000, stars: 1200, pr: Math.min(dpr, 1.5), size: 2.6, minPr: 0.85 };
   }
   if (cores <= 4) {
     return { tier: "low", particles: 11000, stars: 1500, pr: Math.min(dpr, 1.5), size: 2.9, minPr: 1 };
@@ -111,7 +114,7 @@ export default function CosmicStage() {
       if (disposed) return;
 
       const [THREE, formationsMod, glyphMod, toolsMod, shaders] = await Promise.all([
-        import("three"),
+        import("./three-lite"),
         import("./formations"),
         import("./glyph-atlas"),
         import("./tools-atlas"),
@@ -369,8 +372,8 @@ export default function CosmicStage() {
         if (!cosmicState.paused && rawDt > 0) {
           sampledFrames++;
           if (rawDt > 0.026) slowFrames++;
-          if (sampledFrames >= 90) {
-            if (slowFrames > 45 && pr > budget.minPr) {
+          if (sampledFrames >= 48) {
+            if (slowFrames > 24 && pr > budget.minPr) {
               applyPixelRatio(Math.max(budget.minPr, +(pr - 0.15).toFixed(2)));
             }
             sampledFrames = 0;
@@ -508,10 +511,9 @@ export default function CosmicStage() {
       }
 
       const onPointerMove = (e: PointerEvent) => {
-        if (e.pointerType === "mouse") {
-          pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-          pointerY = (e.clientY / window.innerHeight) * 2 - 1;
-        }
+        if (e.pointerType !== "mouse") return;
+        pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerY = (e.clientY / window.innerHeight) * 2 - 1;
         start();
       };
       const onScroll = () => start();

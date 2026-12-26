@@ -1,5 +1,5 @@
 /**
- * Shared zero-allocation story state driven by GSAP ScrollTrigger and UI
+ * Shared zero-allocation story state driven by native scroll and UI
  * interactions, consumed directly at 60fps by the Three.js render loop.
  */
 

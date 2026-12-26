@@ -17,6 +17,15 @@ const {
 } = Astro.props;
 
 const isHome = Astro.url.pathname === "/";
+const siteOrigin = Astro.site ?? new URL("https://www.saefulrohman.dev");
+const canonicalURL = new URL(Astro.url.pathname, siteOrigin).href;
+
+// Public content pages: let the edge/CDN cache rendered HTML briefly so mobile
+// visitors do not pay the upstream API fetch latency on every navigation.
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, max-age=0, s-maxage=120, stale-while-revalidate=600"
+);
 ---
 
 <!doctype html>
@@ -33,11 +42,11 @@ const isHome = Astro.url.pathname === "/";
       content="Saeful Rohman, Software Engineer, Fullstack Developer, AI Engineer, Autonomous Agents, Game Developer, Three.js Portfolio, Informatics Engineering"
     />
     <meta name="author" content="Saeful Rohman" />
-    <link rel="canonical" href={Astro.url.pathname} />
+    <link rel="canonical" href={canonicalURL} />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={Astro.url} />
+    <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content="Saeful Rohman Portfolio" />
@@ -45,7 +54,7 @@ const isHome = Astro.url.pathname === "/";
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={Astro.url} />
+    <meta property="twitter:url" content={canonicalURL} />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
 

@@ -40,6 +40,13 @@ function getApiBaseUrl() {
 
 const fallbackGallery: GalleryItem[] = [];
 
+const GALLERY_TTL_MS = 60_000;
+const galleryCache = new Map<
+  string,
+  { data: GalleryItem[]; expires: number }
+>();
+const galleryInFlight = new Map<string, Promise<GalleryItem[]>>();
+
 export async function getGalleryItems(params?: {
   q?: string;
   page?: number;
@@ -48,43 +55,60 @@ export async function getGalleryItems(params?: {
   const q = params?.q ?? "";
   const page = params?.page ?? 1;
   const limit = params?.limit ?? 10;
+  const key = `${q}|${page}|${limit}`;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 6000);
+  const cached = galleryCache.get(key);
+  if (cached && cached.expires > Date.now()) return cached.data;
+  const pending = galleryInFlight.get(key);
+  if (pending) return pending;
 
-  try {
-    const url = new URL(`${getApiBaseUrl()}/api/gallery`);
-    if (q) url.searchParams.append("q", q);
-    url.searchParams.append("page", String(page));
-    url.searchParams.append("limit", String(limit));
+  const request = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
 
-    const response = await fetch(url.toString(), {
-      cache: "no-store",
-      signal: controller.signal,
-    });
+    try {
+      const url = new URL(`${getApiBaseUrl()}/api/gallery`);
+      if (q) url.searchParams.append("q", q);
+      url.searchParams.append("page", String(page));
+      url.searchParams.append("limit", String(limit));
 
-    if (!response.ok) {
-      console.warn("Backend API response not OK, using fallback gallery data.");
+      const response = await fetch(url.toString(), {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        console.warn("Backend API response not OK, using fallback gallery data.");
+        return filterLocalGallery(fallbackGallery, q);
+      }
+
+      const json = (await response.json()) as ApiResponse<GalleryItem[]>;
+
+      if (json.status !== "success" || !Array.isArray(json.data) || json.data.length === 0) {
+        return filterLocalGallery(fallbackGallery, q);
+      }
+
+      galleryCache.set(key, {
+        data: json.data,
+        expires: Date.now() + GALLERY_TTL_MS,
+      });
+      return json.data;
+    } catch (error: unknown) {
+      const err = error as { digest?: string; message?: string };
+      if (err.digest === "DYNAMIC_SERVER_USAGE" || err.message?.includes("Dynamic server usage")) {
+        throw error;
+      }
+      console.error("Failed to fetch gallery items, using fallback data:", error);
       return filterLocalGallery(fallbackGallery, q);
+    } finally {
+      clearTimeout(timeout);
     }
+  })().finally(() => {
+    galleryInFlight.delete(key);
+  });
 
-    const json = (await response.json()) as ApiResponse<GalleryItem[]>;
-
-    if (json.status !== "success" || !Array.isArray(json.data) || json.data.length === 0) {
-      return filterLocalGallery(fallbackGallery, q);
-    }
-
-    return json.data;
-  } catch (error: unknown) {
-    const err = error as { digest?: string; message?: string };
-    if (err.digest === "DYNAMIC_SERVER_USAGE" || err.message?.includes("Dynamic server usage")) {
-      throw error;
-    }
-    console.error("Failed to fetch gallery items, using fallback data:", error);
-    return filterLocalGallery(fallbackGallery, q);
-  } finally {
-    clearTimeout(timeout);
-  }
+  galleryInFlight.set(key, request);
+  return request;
 }
 
 function filterLocalGallery(items: GalleryItem[], query: string): GalleryItem[] {
