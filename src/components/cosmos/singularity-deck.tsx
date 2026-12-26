@@ -21,6 +21,7 @@ const PRESETS: Preset[] = [
 export default function SingularityDeck() {
   const [activePreset, setActivePreset] = useState<string>("default");
   const [dragging, setDragging] = useState(false);
+  const [swallowed, setSwallowed] = useState(false);
   const dragStart = useRef<{ x: number; y: number; yaw: number; pitch: number }>({
     x: 0,
     y: 0,
@@ -32,6 +33,12 @@ export default function SingularityDeck() {
     setActivePreset(preset.id);
     cosmicState.userOrbitYaw = preset.yaw;
     cosmicState.userOrbitPitch = preset.pitch;
+  };
+
+  const toggleSwallow = () => {
+    const next = !swallowed;
+    setSwallowed(next);
+    cosmicState.manualSwallow = next;
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -81,7 +88,7 @@ export default function SingularityDeck() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#C7D0DF]">
         <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 backdrop-blur-md">
-          Schwarzschild Radius · 2GM / c&sup2;
+          16 Stack Relics in Accretion Orbit &middot; Scroll down to swallow
         </span>
         <span className="rounded-full border border-white/15 bg-[#040507]/82 px-4 py-2 text-[#93C5FD] backdrop-blur-md">
           {dragging
@@ -116,12 +123,28 @@ export default function SingularityDeck() {
           })}
         </div>
 
-        <a
-          href="#chapter-horizon"
-          className="pressable rounded-full border border-white/15 bg-[#040507]/82 px-5 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
-        >
-          Cross event horizon &darr;
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={toggleSwallow}
+            aria-pressed={swallowed}
+            className={clsx(
+              "pressable min-h-[42px] rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-[0.15em] backdrop-blur-md",
+              swallowed
+                ? "border-[#93C5FD] bg-[#93C5FD]/20 text-[#93C5FD]"
+                : "border-white/15 bg-[#040507]/82 text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#F5F7FA]"
+            )}
+          >
+            {swallowed ? "Restore Orbit" : "Pull Into Horizon"}
+          </button>
+
+          <a
+            href="#chapter-horizon"
+            className="pressable inline-flex min-h-[42px] items-center rounded-full border border-white/15 bg-[#040507]/82 px-5 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] backdrop-blur-md hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+          >
+            Cross event horizon &darr;
+          </a>
+        </div>
       </div>
     </div>
   );

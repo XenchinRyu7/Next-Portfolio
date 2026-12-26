@@ -14,6 +14,7 @@ type Keyframe = {
   morph: number;
   collide: number;
   singularity: number;
+  wormhole: number;
   dim: number;
   camPos: [number, number, number];
   camLook: [number, number, number];
@@ -26,6 +27,7 @@ const KEYFRAMES: Keyframe[] = [
     morph: 0.0,
     collide: 0.0,
     singularity: 0.0,
+    wormhole: 0.0,
     dim: 1.0,
     camPos: [0.0, 0.22, 5.4],
     camLook: [0.0, -0.48, 0.0],
@@ -36,6 +38,7 @@ const KEYFRAMES: Keyframe[] = [
     morph: 1.0,
     collide: 0.0,
     singularity: 0.0,
+    wormhole: 0.0,
     dim: 0.55,
     camPos: [0.4, 1.35, 11.8],
     camLook: [0.0, 0.0, 0.0],
@@ -46,6 +49,7 @@ const KEYFRAMES: Keyframe[] = [
     morph: 2.0,
     collide: 0.0,
     singularity: 0.0,
+    wormhole: 0.0,
     dim: 0.72,
     camPos: [0.0, 0.35, 11.6],
     camLook: [0.0, 0.0, 0.0],
@@ -56,6 +60,7 @@ const KEYFRAMES: Keyframe[] = [
     morph: 3.0,
     collide: 0.78,
     singularity: 0.0,
+    wormhole: 0.0,
     dim: 0.78,
     camPos: [0.6, 1.65, 10.6],
     camLook: [0.0, 0.0, 0.0],
@@ -66,6 +71,7 @@ const KEYFRAMES: Keyframe[] = [
     morph: 4.0,
     collide: 1.0,
     singularity: 1.0,
+    wormhole: 0.0,
     dim: 0.98,
     camPos: [0.4, 1.32, 8.0],
     camLook: [0.0, 0.0, 0.0],
@@ -73,12 +79,13 @@ const KEYFRAMES: Keyframe[] = [
   {
     id: "chapter-horizon",
     chapter: 5,
-    morph: 4.0,
+    morph: 4.18,
     collide: 1.0,
-    singularity: 0.82,
-    dim: 0.46,
-    camPos: [-3.4, 1.85, 9.8],
-    camLook: [1.35, -0.15, 0.0],
+    singularity: 0.74,
+    wormhole: 0.22,
+    dim: 0.48,
+    camPos: [-2.8, 1.5, 9.2],
+    camLook: [1.0, -0.15, -3.0],
   },
   {
     id: "chapter-beyond",
@@ -86,7 +93,8 @@ const KEYFRAMES: Keyframe[] = [
     morph: 5.0,
     collide: 1.0,
     singularity: 0.0,
-    dim: 0.5,
+    wormhole: 1.0,
+    dim: 0.56,
     camPos: [0.0, 0.0, 5.4],
     camLook: [0.0, 0.0, -24.0],
   },
@@ -157,12 +165,31 @@ export default function StoryController() {
           setFocusedGalaxy(-1);
         }
 
+        // Scrub gravitational infall (0 -> 1) of the 16 orbiting tool relics as user scrolls down past Chapter 04 Singularity
+        const singEl = document.getElementById("chapter-singularity");
+        if (singEl) {
+          const sr = singEl.getBoundingClientRect();
+          // Keep relics in stable orbit while entering & viewing SingularityDeck (sr.top >= vh * 0.04),
+          // then spiral & swallow them across the event horizon as user scrolls down toward Chapter 05
+          const startTop = vh * 0.04;
+          const endTop = -Math.max(vh * 0.62, sr.height * 0.56);
+          const rawSwallow = (startTop - sr.top) / Math.max(1, startTop - endTop);
+          cosmicState.swallow = Math.max(0, Math.min(1, rawSwallow));
+        }
+        if (bestChapter !== 4 && cosmicState.manualSwallow) {
+          cosmicState.manualSwallow = false;
+        }
+
+        // Continuous scroll-linked travel down the Wormhole (every scroll tick propels icons & code glyphs deeper!)
+        cosmicState.wormholeTravel = window.scrollY / 360;
+
         // Clamp before first or after last keyframe
         if (anchorY <= points[0].y) {
           const first = points[0].kf;
           cosmicState.morph = first.morph;
           cosmicState.collide = first.collide;
           cosmicState.singularity = first.singularity;
+          cosmicState.wormhole = first.wormhole;
           cosmicState.dim = first.dim;
           cosmicState.camPos = [...first.camPos];
           cosmicState.camLook = [...first.camLook];
@@ -175,6 +202,7 @@ export default function StoryController() {
           cosmicState.morph = last.morph;
           cosmicState.collide = last.collide;
           cosmicState.singularity = last.singularity;
+          cosmicState.wormhole = last.wormhole;
           cosmicState.dim = last.dim;
           cosmicState.camPos = [...last.camPos];
           cosmicState.camLook = [...last.camLook];
@@ -196,6 +224,7 @@ export default function StoryController() {
               B.kf.singularity,
               t
             );
+            cosmicState.wormhole = lerp(A.kf.wormhole, B.kf.wormhole, t);
             cosmicState.dim = lerp(A.kf.dim, B.kf.dim, t);
             cosmicState.camPos = lerpVec3(A.kf.camPos, B.kf.camPos, t);
             cosmicState.camLook = lerpVec3(A.kf.camLook, B.kf.camLook, t);

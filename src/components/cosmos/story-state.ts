@@ -89,6 +89,10 @@ export type CosmicStoryState = {
   morph: number;          // 0.0 -> 5.0 across the 7 chapters
   collide: number;        // 0.0 -> 1.0 during Chapter 03 Incursion
   singularity: number;    // 0.0 -> 1.0 visibility of Black Hole core, photon ring & plasma disc
+  swallow: number;        // 0.0 -> 1.0 scroll-driven gravitational infall of the 16 orbiting stack relics
+  manualSwallow: boolean; // Interactive override from SingularityDeck to pull/release relics on demand
+  wormhole: number;       // 0.0 -> 1.0 emergence of swallowed tool relics into the Einstein-Rosen wormhole
+  wormholeTravel: number; // Continuous scroll-driven longitudinal travel down the wormhole
   dim: number;            // Particle brightness multiplier (lowered behind dense reading blocks)
   camPos: [number, number, number];
   camLook: [number, number, number];
@@ -104,6 +108,10 @@ export const cosmicState: CosmicStoryState = {
   morph: 0,
   collide: 0,
   singularity: 0,
+  swallow: 0,
+  manualSwallow: false,
+  wormhole: 0,
+  wormholeTravel: 0,
   dim: 0.92,
   camPos: [0, 0.22, 5.4],
   camLook: [0, -0.48, 0],

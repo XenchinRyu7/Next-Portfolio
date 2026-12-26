@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { FiPause, FiPlay } from "react-icons/fi";
 import { buildFormations } from "./formations";
 import { createGlyphAtlas } from "./glyph-atlas";
+import { createToolsAtlas, TOOL_RELICS } from "./tools-atlas";
 import {
   accretionDiscFragment,
   accretionDiscVertex,
@@ -14,6 +15,8 @@ import {
   ringVertex,
   starFragment,
   starVertex,
+  toolRelicFragment,
+  toolRelicVertex,
 } from "./shaders";
 import {
   cosmicState,
@@ -155,6 +158,8 @@ export default function CosmicStage() {
         uPR: { value: pr },
         uDim: { value: 0.92 },
         uFocusGalaxy: { value: -1 },
+        uWormholeTravel: { value: 0 },
+        uWarp: { value: 0 },
         uAtlas: { value: atlas },
         uC0: { value: new THREE.Vector3(...GALAXY_CENTERS[0]) },
         uC1: { value: new THREE.Vector3(...GALAXY_CENTERS[1]) },
@@ -176,11 +181,11 @@ export default function CosmicStage() {
     particles.renderOrder = 2;
     scene.add(particles);
 
-    // 3. 3D Black Hole Core + Photon Ring + Volumetric Accretion Disc
+    // 3. 3D Black Hole Core + Photon Ring + Volumetric Accretion Disc + 16 Orbiting Stack Relics
     const blackHoleGroup = new THREE.Group();
     scene.add(blackHoleGroup);
 
-    const horizonGeo = new THREE.SphereGeometry(1.42, 48, 32);
+    const horizonGeo = new THREE.SphereGeometry(1.46, 48, 32);
     const horizonMat = new THREE.MeshBasicMaterial({
       color: 0x020305,
       transparent: true,
@@ -208,6 +213,65 @@ export default function CosmicStage() {
     discMesh.rotation.x = -Math.PI / 2;
     discMesh.renderOrder = 1;
     blackHoleGroup.add(discMesh);
+
+    // 48 Instanced 3D Tool Relics (3 waves x 16 icons: orbit Black Hole -> swallowed -> stream through Wormhole on scroll!)
+    const baseQuad = new THREE.PlaneGeometry(1, 1);
+    const relicGeo = new THREE.InstancedBufferGeometry();
+    relicGeo.index = baseQuad.index;
+    relicGeo.attributes.position = baseQuad.attributes.position;
+    relicGeo.attributes.uv = baseQuad.attributes.uv;
+
+    const baseTools = TOOL_RELICS.slice(0, 16);
+    const waves = 3;
+    const relicCount = baseTools.length * waves;
+    relicGeo.instanceCount = relicCount;
+
+    const orbitArr = new Float32Array(relicCount * 4);
+    const metaArr = new Float32Array(relicCount * 3);
+    for (let w = 0; w < waves; w++) {
+      baseTools.forEach((t, idx) => {
+        const k = w * baseTools.length + idx;
+        orbitArr[k * 4 + 0] = t.radius;
+        orbitArr[k * 4 + 1] = t.angle;
+        orbitArr[k * 4 + 2] = t.inclination;
+        orbitArr[k * 4 + 3] = idx;
+        metaArr[k * 3 + 0] = isMobile ? t.size * 0.88 : t.size;
+        metaArr[k * 3 + 1] = t.stagger;
+        metaArr[k * 3 + 2] = w;
+      });
+    }
+
+    relicGeo.setAttribute(
+      "aOrbit",
+      new THREE.InstancedBufferAttribute(orbitArr, 4)
+    );
+    relicGeo.setAttribute(
+      "aRelicMeta",
+      new THREE.InstancedBufferAttribute(metaArr, 3)
+    );
+
+    const toolsAtlas = createToolsAtlas();
+    const relicMat = new THREE.ShaderMaterial({
+      vertexShader: toolRelicVertex,
+      fragmentShader: toolRelicFragment,
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+      uniforms: {
+        uToolsAtlas: { value: toolsAtlas },
+        uTime: { value: 0 },
+        uSwallow: { value: 0 },
+        uBhOpacity: { value: 0 },
+        uWhOpacity: { value: 0 },
+        uWormhole: { value: 0 },
+        uWormholeTravel: { value: 0 },
+        uWarp: { value: 0 },
+      },
+    });
+    const relicMesh = new THREE.Mesh(relicGeo, relicMat);
+    relicMesh.frustumCulled = false;
+    relicMesh.renderOrder = 2;
+    scene.add(relicMesh);
 
     const ringGeo = new THREE.PlaneGeometry(7.6, 7.6);
     const ringMat = new THREE.ShaderMaterial({
@@ -257,6 +321,10 @@ export default function CosmicStage() {
     let curMorph = cosmicState.morph;
     let curCollide = cosmicState.collide;
     let curSingularity = cosmicState.singularity;
+    let curSwallow = cosmicState.swallow;
+    let curWormhole = cosmicState.wormhole;
+    let curWormholeTravel = cosmicState.wormholeTravel;
+    let curWarp = 0;
     let curDim = cosmicState.dim;
     let curFocus = cosmicState.focusGalaxy;
 
@@ -270,6 +338,8 @@ export default function CosmicStage() {
 
       const damp = 1 - Math.exp(-5.5 * dt);
       const camDamp = 1 - Math.exp(-4.2 * dt);
+      const swallowDamp = 1 - Math.exp(-3.4 * dt);
+      const travelDamp = 1 - Math.exp(-8.5 * dt);
 
       if (!cosmicState.paused) {
         simTime += dt;
@@ -278,9 +348,24 @@ export default function CosmicStage() {
       smoothPointerX += (pointerX - smoothPointerX) * damp;
       smoothPointerY += (pointerY - smoothPointerY) * damp;
 
+      const targetSwallow = cosmicState.manualSwallow
+        ? 1.0
+        : cosmicState.swallow;
+
+      const prevTravel = curWormholeTravel;
+      curWormholeTravel +=
+        (cosmicState.wormholeTravel - curWormholeTravel) * travelDamp;
+      const instWarp = Math.min(
+        1,
+        (Math.abs(curWormholeTravel - prevTravel) / Math.max(dt, 0.001)) * 0.45
+      );
+      curWarp += (instWarp - curWarp) * damp;
+
       curMorph += (cosmicState.morph - curMorph) * damp;
       curCollide += (cosmicState.collide - curCollide) * damp;
       curSingularity += (cosmicState.singularity - curSingularity) * damp;
+      curSwallow += (targetSwallow - curSwallow) * swallowDamp;
+      curWormhole += (cosmicState.wormhole - curWormhole) * damp;
       curDim += (cosmicState.dim - curDim) * damp;
       curFocus += (cosmicState.focusGalaxy - curFocus) * damp;
 
@@ -337,6 +422,8 @@ export default function CosmicStage() {
       pMat.uniforms.uCollide.value = curCollide;
       pMat.uniforms.uDim.value = curDim;
       pMat.uniforms.uFocusGalaxy.value = curFocus;
+      pMat.uniforms.uWormholeTravel.value = curWormholeTravel;
+      pMat.uniforms.uWarp.value = curWarp;
 
       starMat.uniforms.uTime.value = simTime;
 
@@ -350,6 +437,24 @@ export default function CosmicStage() {
         ringMat.uniforms.uOpacity.value = curSingularity;
         ringMat.uniforms.uTime.value = simTime;
         ringMesh.quaternion.copy(camera.quaternion);
+      }
+
+      const relicsVisible = curSingularity > 0.005 || curWormhole > 0.005;
+      relicMesh.visible = relicsVisible;
+      if (relicsVisible) {
+        relicMat.uniforms.uTime.value = simTime;
+        relicMat.uniforms.uSwallow.value = curSwallow;
+        relicMat.uniforms.uBhOpacity.value =
+          THREE.MathUtils.smoothstep(curSingularity, 0.18, 0.88) *
+          (1 - curWormhole);
+        relicMat.uniforms.uWhOpacity.value = THREE.MathUtils.smoothstep(
+          curWormhole,
+          0.08,
+          0.75
+        );
+        relicMat.uniforms.uWormhole.value = curWormhole;
+        relicMat.uniforms.uWormholeTravel.value = curWormholeTravel;
+        relicMat.uniforms.uWarp.value = curWarp;
       }
 
       renderer.render(scene, camera);
@@ -371,6 +476,10 @@ export default function CosmicStage() {
       horizonMat.dispose();
       discGeo.dispose();
       discMat.dispose();
+      baseQuad.dispose();
+      relicGeo.dispose();
+      relicMat.dispose();
+      toolsAtlas.dispose();
       ringGeo.dispose();
       ringMat.dispose();
       renderer.dispose();
