@@ -35,8 +35,13 @@ export const TOOL_RELICS: ToolRelicSpec[] = [
  * 512px (128px per cell) keeps icons crisp at their on-screen size while
  * using a quarter of the VRAM and raster time of a 1024px atlas.
  */
+type ThreeCanvasApi = Pick<
+  typeof THREE_NS,
+  "CanvasTexture" | "LinearFilter" | "LinearMipmapLinearFilter"
+>;
+
 export function createToolsAtlas(
-  THREE: typeof THREE_NS,
+  THREE: ThreeCanvasApi,
   size = 512
 ): THREE_NS.CanvasTexture {
   const cells = 4;

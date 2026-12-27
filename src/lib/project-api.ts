@@ -64,30 +64,49 @@ export async function getAdjacentShowcaseProjects(slug: string): Promise<{
   };
 }
 
+const PROJECTS_TTL_MS = 60_000;
+let projectsCache: { data: ApiProject[]; expires: number } | null = null;
+let projectsInFlight: Promise<ApiProject[]> | null = null;
+
 async function fetchProjectsFromApi(): Promise<ApiProject[]> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const response = await fetch(`${getApiBaseUrl()}/api/projects?limit=100`, {
-      cache: "no-store",
-      signal: controller.signal,
-    });
-
-    if (!response.ok) return [];
-
-    const json = (await response.json()) as ApiResponse<ApiProject[]>;
-
-    if (json.status !== "success" || !Array.isArray(json.data)) {
-      return [];
-    }
-
-    return json.data;
-  } catch {
-    return [];
-  } finally {
-    clearTimeout(timeout);
+  if (projectsCache && projectsCache.expires > Date.now()) {
+    return projectsCache.data;
   }
+  if (projectsInFlight) return projectsInFlight;
+
+  projectsInFlight = (async () => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/api/projects?limit=100`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      if (!response.ok) return [];
+
+      const json = (await response.json()) as ApiResponse<ApiProject[]>;
+
+      if (json.status !== "success" || !Array.isArray(json.data)) {
+        return [];
+      }
+
+      projectsCache = {
+        data: json.data,
+        expires: Date.now() + PROJECTS_TTL_MS,
+      };
+      return json.data;
+    } catch {
+      return [];
+    } finally {
+      clearTimeout(timeout);
+    }
+  })().finally(() => {
+    projectsInFlight = null;
+  });
+
+  return projectsInFlight;
 }
 
 function mergeBackendWithLocal(apiProjects: ApiProject[]) {
@@ -212,14 +231,24 @@ function inferKind(apiProject: ApiProject): Project["kind"] {
   return "Fullstack Web";
 }
 
-export function formatTimeline(startDate?: string, endDate?: string, status?: string) {
-  if (!startDate && !endDate) return "Timeline pending";
+export function formatTimeline(
+  startDate?: string,
+  endDate?: string,
+  status?: string,
+  locale: "en" | "id" = "en"
+) {
+  const isId = locale === "id";
+  const pending = isId ? "Linimasa menunggu" : "Timeline pending";
+  if (!startDate && !endDate) return pending;
 
   const formatDate = (dateStr: string) => {
     try {
       const date = new Date(dateStr);
       if (isNaN(date.getTime())) return dateStr;
-      return date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+      return date.toLocaleDateString(isId ? "id-ID" : "en-US", {
+        month: "short",
+        year: "numeric",
+      });
     } catch {
       return dateStr;
     }
@@ -230,14 +259,14 @@ export function formatTimeline(startDate?: string, endDate?: string, status?: st
   }
   if (startDate) {
     if (status === "in-progress") {
-      return `${formatDate(startDate)} - Present`;
+      return `${formatDate(startDate)} - ${isId ? "Sekarang" : "Present"}`;
     }
-    return `Started ${formatDate(startDate)}`;
+    return `${isId ? "Mulai" : "Started"} ${formatDate(startDate)}`;
   }
   if (endDate) {
-    return `Finished ${formatDate(endDate)}`;
+    return `${isId ? "Selesai" : "Finished"} ${formatDate(endDate)}`;
   }
-  return "Timeline pending";
+  return pending;
 }
 
 function mapLinks(links?: ApiProject["links"]) {

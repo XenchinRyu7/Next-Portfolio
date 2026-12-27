@@ -2,19 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FiX, FiTerminal } from "react-icons/fi";
+import type { Dictionary } from "@/i18n";
 
 type LogLine = {
   text: string;
   type: "input" | "output" | "system";
 };
 
-export default function TerminalPopup() {
+export default function TerminalPopup({
+  messages,
+}: {
+  messages: Dictionary["terminal"];
+}) {
   const [open, setOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const [logs, setLogs] = useState<LogLine[]>([
-    { text: "Singularity Telemetry Shell v3.0", type: "system" },
+    { text: messages.initialLine1, type: "system" },
     {
-      text: "Type 'help' to inspect commands. Press Esc to close.",
+      text: messages.initialLine2,
       type: "system",
     },
   ]);
@@ -61,24 +66,19 @@ export default function TerminalPopup() {
     let output = "";
     switch (trimmed) {
       case "help":
-        output =
-          "Available commands:\n  about     : Bio of Saeful Rohman\n  chapters  : Story structure (Void -> Beyond)\n  stats     : Academic details & GPA\n  projects  : Selected shipped artifacts\n  clear     : Clear terminal logs\n  exit      : Close terminal";
+        output = messages.help;
         break;
       case "about":
-        output =
-          "Saeful Rohman, Informatics Engineering Graduate.\nFullstack web platforms, mobile apps, game systems, and autonomous AI agent pipelines.";
+        output = messages.about;
         break;
       case "chapters":
-        output =
-          "00 The Void -> 01 Genesis -> 02 Multiverse -> 03 Incursion -> 04 Singularity -> 05 Event Horizon -> 06 Beyond";
+        output = messages.chapters;
         break;
       case "stats":
-        output =
-          "Degree: Bachelor of Informatics Engineering\nGPA: 3.83 / 4.00\nLocation: Jakarta, Indonesia (UTC+7)";
+        output = messages.stats;
         break;
       case "projects":
-        output =
-          "Captured Artifacts:\n  - Autonomous AI Agents & Tool Orchestration\n  - Fullstack Web Platforms\n  - Mobile & Unity/Godot Games\nVisit /work for full case studies.";
+        output = messages.projects;
         break;
       case "clear":
         setLogs([]);
@@ -87,7 +87,7 @@ export default function TerminalPopup() {
         setOpen(false);
         return;
       default:
-        output = `Command not found: '${trimmed}'. Type 'help' for available commands.`;
+        output = messages.notFound.replace("{cmd}", trimmed);
     }
 
     setLogs([...newLogs, { text: output, type: "output" }]);
@@ -97,7 +97,7 @@ export default function TerminalPopup() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Interactive terminal"
+      aria-label={messages.dialogAria}
       onClick={() => setOpen(false)}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     >
@@ -122,7 +122,7 @@ export default function TerminalPopup() {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="Close terminal"
+            aria-label={messages.closeAria}
             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#8F9BB0] transition-colors hover:bg-white/10 hover:text-[#F5F7FA]"
           >
             <FiX className="h-4 w-4" aria-hidden="true" />
@@ -168,7 +168,7 @@ export default function TerminalPopup() {
                 setInputVal("");
               }
             }}
-            placeholder="Type help, chapters, about, stats, projects..."
+            placeholder={messages.placeholder}
             className="flex-1 bg-transparent font-mono text-xs text-[#F5F7FA] placeholder:text-[#8F9BB0]/60 focus:outline-none"
           />
         </div>

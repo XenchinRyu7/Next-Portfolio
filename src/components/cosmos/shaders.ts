@@ -72,6 +72,9 @@ void main() {
   fp = fp * fp * (3.0 - 2.0 * fp);
   float m = base + fp;
 
+  // At any scroll position only the two adjacent formations have non-zero
+  // weight. Branching keeps the GPU from evaluating all six formation paths
+  // (rotations, pow/exp/atan, galaxy matrices) on every vertex every frame.
   float w0 = clamp(1.0 - abs(m - 0.0), 0.0, 1.0);
   float w1 = clamp(1.0 - abs(m - 1.0), 0.0, 1.0);
   float w2 = clamp(1.0 - abs(m - 2.0), 0.0, 1.0);
@@ -82,53 +85,112 @@ void main() {
   int g = int(aGroup + 0.5);
   float side = aGroup < 1.5 ? -1.0 : 1.0;
 
-  // F0 seed vortex: differential spin around the quantum seed.
-  vec3 p0 = aP0;
-  float r0 = length(p0.xz);
-  p0.xz = rot(uTime * 0.85 / (0.35 + r0)) * p0.xz;
-  p0 *= 1.0 + 0.05 * sin(uTime * 1.4 + aRand.x * 6.2831);
+  vec3 white = vec3(0.97, 0.98, 1.0);
+  vec3 ice = vec3(0.576, 0.773, 0.992);
+  vec3 deepBlue = vec3(0.22, 0.38, 0.72);
 
-  // F1 cosmic web: slow celestial drift of interconnected filaments.
-  vec3 p1 = aP1;
-  p1.xz = rot(uTime * 0.035) * p1.xz;
+  float isFocused = 1.0 - step(0.5, abs(aGroup - uFocusGalaxy));
+  float focusFactor = uFocusGalaxy < -0.5 ? 1.0 : mix(0.36, 1.0, isFocused);
+  float galaxyAlpha = mix(1.0, focusFactor, w2);
 
-  // F2 four multiverse galaxies: local spiral rotation, tilted & placed in 3D space.
-  vec3 l2 = aP2;
-  float r2 = length(l2.xz);
-  l2.xz = rot(uTime * 0.44 / (0.45 + r2)) * l2.xz;
-  vec3 p2 = getCenter(g) + getTilt(g) * l2;
+  vec3 pos = vec3(0.0);
+  vec3 vCol = vec3(0.0);
+  float flash = 1.0;
+  float fade5 = 1.0;
 
-  // F3 incursion: two realms converge from deep space and collide with tidal tails.
-  vec3 c3 = vec3(side * 1.25, side * 0.18, 0.0);
-  vec3 l3 = aP3 - c3;
-  l3.xz = rot(uTime * 0.18 * side) * l3.xz;
-  float approach = 1.0 - clamp(uCollide, 0.0, 1.0);
-  vec3 p3 = c3 + l3 + vec3(side * 8.2 * approach, side * 1.5 * approach, -2.0 * approach);
+  if (w0 > 0.0001) {
+    // F0 seed vortex: differential spin around the quantum seed.
+    vec3 p0 = aP0;
+    float r0 = length(p0.xz);
+    p0.xz = rot(uTime * 0.85 / (0.35 + r0)) * p0.xz;
+    p0 *= 1.0 + 0.05 * sin(uTime * 1.4 + aRand.x * 6.2831);
+    pos += p0 * w0;
 
-  // F4 singularity: Keplerian accretion disk + camera-billboarded Einstein lensed ring
-  // (billboarding the lensed ring keeps the black hole center 100% void from every 360° orbit angle).
-  vec3 p4 = aP4;
-  float isRing = step(0.78, aRand.w);
-  float r4 = isRing > 0.5 ? length(p4.xy) : length(p4.xz);
-  float ang4 = uTime * 1.35 / pow(max(r4, 1.0), 1.45);
-  vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
-  vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-  float dopplerX = p4.x;
-  if (isRing > 0.5) {
-    vec2 ringXY = rot(ang4) * p4.xy;
-    dopplerX = ringXY.x;
-    p4 = camRight * ringXY.x + camUp * ringXY.y;
-  } else {
-    p4.xz = rot(ang4) * p4.xz;
-    dopplerX = dot(p4, camRight);
+    vec3 c0 = mix(ice, white, 0.5 + 0.5 * aRand.z);
+    vCol += c0 * w0;
   }
 
-  // F5 wormhole: code glyphs stream past the camera toward emergence.
-  vec3 p5 = aP5;
-  p5.z = mod(p5.z + 64.0 + uTime * 6.5, 70.0) - 64.0;
-  p5.xy = rot(uTime * 0.1) * p5.xy;
+  if (w1 > 0.0001) {
+    // F1 cosmic web: slow celestial drift of interconnected filaments.
+    vec3 p1 = aP1;
+    p1.xz = rot(uTime * 0.035) * p1.xz;
+    pos += p1 * w1;
 
-  vec3 pos = p0 * w0 + p1 * w1 + p2 * w2 + p3 * w3 + p4 * w4 + p5 * w5;
+    vec3 c1 = mix(ice, white, aRand.z) * 0.92;
+    vCol += c1 * w1;
+  }
+
+  if (w2 > 0.0001) {
+    // F2 four multiverse galaxies: local spiral rotation, tilted & placed in 3D space.
+    vec3 l2 = aP2;
+    float r2 = length(l2.xz);
+    l2.xz = rot(uTime * 0.44 / (0.45 + r2)) * l2.xz;
+    vec3 p2 = getCenter(g) + getTilt(g) * l2;
+    pos += p2 * w2;
+
+    float focusBoost = uFocusGalaxy < -0.5 ? 1.0 : mix(0.45, 1.28, isFocused);
+    vec3 c2 = mix(getTint(g), white, aRand.z * 0.38) * focusBoost;
+    vCol += c2 * w2;
+  }
+
+  if (w3 > 0.0001) {
+    // F3 incursion: two realms converge from deep space and collide with tidal tails.
+    vec3 c3 = vec3(side * 1.25, side * 0.18, 0.0);
+    vec3 l3 = aP3 - c3;
+    l3.xz = rot(uTime * 0.18 * side) * l3.xz;
+    float approach = 1.0 - clamp(uCollide, 0.0, 1.0);
+    vec3 p3 = c3 + l3 + vec3(side * 8.2 * approach, side * 1.5 * approach, -2.0 * approach);
+    pos += p3 * w3;
+
+    // Incursion shockwave heat at collision core
+    float core3 = exp(-length(p3) * 0.46) * smoothstep(0.38, 0.85, uCollide);
+    vec3 c3c = mix(side < 0.0 ? ice : vec3(0.78, 0.82, 1.0), vec3(1.0, 0.86, 0.64), core3);
+    vCol += c3c * w3;
+
+    flash = 1.0 + w3 * 2.1 * exp(-pow((uCollide - 0.62) * 5.5, 2.0)) * exp(-length(p3) * 0.32);
+  }
+
+  if (w4 > 0.0001) {
+    // F4 singularity: Keplerian accretion disk + camera-billboarded Einstein lensed ring
+    // (billboarding the lensed ring keeps the black hole center 100% void from every 360° orbit angle).
+    vec3 p4 = aP4;
+    float isRing = step(0.78, aRand.w);
+    float r4 = isRing > 0.5 ? length(p4.xy) : length(p4.xz);
+    float ang4 = uTime * 1.35 / pow(max(r4, 1.0), 1.45);
+    vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+    vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+    float dopplerX = p4.x;
+    if (isRing > 0.5) {
+      vec2 ringXY = rot(ang4) * p4.xy;
+      dopplerX = ringXY.x;
+      p4 = camRight * ringXY.x + camUp * ringXY.y;
+    } else {
+      p4.xz = rot(ang4) * p4.xz;
+      dopplerX = dot(p4, camRight);
+    }
+    pos += p4 * w4;
+
+    // Singularity relativistic Doppler beaming
+    float t4 = clamp((r4 - 1.75) / 5.2, 0.0, 1.0);
+    vec3 c4 = mix(white, ice, smoothstep(0.0, 0.36, t4));
+    c4 = mix(c4, deepBlue, smoothstep(0.36, 1.0, t4));
+    float beam = isRing > 0.5 ? 1.05 : clamp(1.0 - 0.62 * dopplerX / max(r4, 0.001), 0.38, 1.65);
+    c4 *= beam;
+    vCol += c4 * w4;
+  }
+
+  if (w5 > 0.0001) {
+    // F5 wormhole: code glyphs stream past the camera toward emergence.
+    vec3 p5 = aP5;
+    p5.z = mod(p5.z + 64.0 + uTime * 6.5, 70.0) - 64.0;
+    p5.xy = rot(uTime * 0.1) * p5.xy;
+    pos += p5 * w5;
+
+    vec3 c5 = mix(ice, white, aRand.z);
+    vCol += c5 * w5;
+
+    fade5 = smoothstep(-64.0, -48.0, p5.z) * (1.0 - smoothstep(2.5, 6.0, p5.z));
+  }
 
   // Organic curl turbulence mid-morph so transitions feel gravitational, not linear.
   float trans = sin(fp * 3.14159);
@@ -138,31 +200,7 @@ void main() {
     sin(aRand.w * 27.0 - uTime * 0.4)
   ) * trans * 1.35;
 
-  vec3 white = vec3(0.97, 0.98, 1.0);
-  vec3 ice = vec3(0.576, 0.773, 0.992);
-  vec3 deepBlue = vec3(0.22, 0.38, 0.72);
-
-  vec3 c0 = mix(ice, white, 0.5 + 0.5 * aRand.z);
-  vec3 c1 = mix(ice, white, aRand.z) * 0.92;
-
-  // Highlight focused galaxy in Chapter 02 Multiverse
-  float isFocused = 1.0 - step(0.5, abs(aGroup - uFocusGalaxy));
-  float focusBoost = uFocusGalaxy < -0.5 ? 1.0 : mix(0.45, 1.28, isFocused);
-  vec3 c2 = mix(getTint(g), white, aRand.z * 0.38) * focusBoost;
-
-  // Incursion shockwave heat at collision core
-  float core3 = exp(-length(p3) * 0.46) * smoothstep(0.38, 0.85, uCollide);
-  vec3 c3c = mix(side < 0.0 ? ice : vec3(0.78, 0.82, 1.0), vec3(1.0, 0.86, 0.64), core3);
-
-  // Singularity relativistic Doppler beaming
-  float t4 = clamp((r4 - 1.75) / 5.2, 0.0, 1.0);
-  vec3 c4 = mix(white, ice, smoothstep(0.0, 0.36, t4));
-  c4 = mix(c4, deepBlue, smoothstep(0.36, 1.0, t4));
-  float beam = isRing > 0.5 ? 1.05 : clamp(1.0 - 0.62 * dopplerX / max(r4, 0.001), 0.38, 1.65);
-  c4 *= beam;
-
-  vec3 c5 = mix(ice, white, aRand.z);
-  vColor = c0 * w0 + c1 * w1 + c2 * w2 + c3c * w3 + c4 * w4 + c5 * w5;
+  vColor = vCol;
 
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mv;
@@ -174,9 +212,6 @@ void main() {
   vGlyph = floor(aRand.x * 16.0);
 
   float twinkle = 0.74 + 0.26 * sin(uTime * 1.8 + aRand.x * 50.0);
-  float flash = 1.0 + w3 * 2.1 * exp(-pow((uCollide - 0.62) * 5.5, 2.0)) * exp(-length(p3) * 0.32);
-  float fade5 = smoothstep(-64.0, -48.0, p5.z) * (1.0 - smoothstep(2.5, 6.0, p5.z));
-  float galaxyAlpha = mix(1.0, uFocusGalaxy < -0.5 ? 1.0 : mix(0.36, 1.0, isFocused), w2);
   float formationAlpha = 0.55 * w0 + 0.72 * w1 + 0.88 * w2 + 0.82 * w3 + 0.88 * w4 + 0.85 * w5;
   vAlpha = uDim * twinkle * flash * formationAlpha * galaxyAlpha * mix(1.0, fade5, w5);
 

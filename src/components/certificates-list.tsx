@@ -10,11 +10,14 @@ import {
 } from "react-icons/fi";
 import type { Certificate } from "@/lib/certificate-api";
 import CosmicCard from "@/components/cosmos/cosmic-card";
+import type { Dictionary } from "@/i18n";
 
 export default function CertificatesList({
   initialItems,
+  messages,
 }: {
   initialItems: Certificate[];
+  messages: Dictionary["certificates"];
 }) {
   const [search, setSearch] = useState("");
 
@@ -28,7 +31,7 @@ export default function CertificatesList({
     <div className="space-y-10">
       <div className="relative w-full max-w-md">
         <label htmlFor="certificates-search" className="sr-only">
-          Search certificates
+          {messages.searchAria}
         </label>
         <span
           aria-hidden="true"
@@ -41,7 +44,7 @@ export default function CertificatesList({
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search certificates by title or issuer..."
+          placeholder={messages.searchPlaceholder}
           className="cosmic-panel min-h-[46px] w-full rounded-full py-3 pl-11 pr-16 text-sm text-[#F5F7FA] placeholder:text-[#8F9BB0]/70 focus:border-[#93C5FD] focus:outline-none"
         />
         {search && (
@@ -50,7 +53,7 @@ export default function CertificatesList({
             onClick={() => setSearch("")}
             className="absolute inset-y-0 right-4 flex items-center px-2 font-mono text-xs text-[#8F9BB0] hover:text-[#F5F7FA]"
           >
-            Clear
+            {messages.clear}
           </button>
         )}
       </div>
@@ -59,14 +62,14 @@ export default function CertificatesList({
         <div className="cosmic-panel flex flex-col items-center justify-center rounded-2xl border-dashed py-16 text-center">
           <FiInbox className="mb-4 h-9 w-9 text-[#8F9BB0]" aria-hidden="true" />
           <p className="text-base text-[#C7D0DF]">
-            No certificates match &ldquo;{search}&rdquo;.
+            {messages.noMatch} &ldquo;{search}&rdquo;.
           </p>
           <button
             type="button"
             onClick={() => setSearch("")}
             className="pressable mt-4 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60"
           >
-            Reset filter
+            {messages.resetFilter}
           </button>
         </div>
       ) : (
@@ -99,7 +102,7 @@ export default function CertificatesList({
               <div className="mt-6 flex items-end justify-between border-t border-white/10 pt-4">
                 <div>
                   <span className="block font-mono text-[10px] text-[#8F9BB0]">
-                    ID: {cert.credentialId ?? "Verified"}
+                    ID: {cert.credentialId ?? messages.verifiedLabel}
                   </span>
                   <span className="font-mono text-xs text-[#C7D0DF]">
                     {cert.issueDate}
@@ -115,7 +118,7 @@ export default function CertificatesList({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-[#C7D0DF] transition-colors hover:text-[#93C5FD]"
                     >
-                      <span>Verify</span>
+                      <span>{messages.verify}</span>
                       <FiExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
@@ -125,7 +128,7 @@ export default function CertificatesList({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[#C7D0DF] transition-colors hover:text-[#93C5FD]"
                   >
-                    <span>PDF</span>
+                    <span>{messages.pdf}</span>
                     <FiFileText className="h-3 w-3" aria-hidden="true" />
                   </a>
                 </div>

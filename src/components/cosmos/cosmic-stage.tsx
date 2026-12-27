@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type * as THREE_NS from "three";
 import { FiPause, FiPlay } from "react-icons/fi";
+import type { Dictionary } from "@/i18n";
 import {
   cosmicState,
   GALAXY_CENTERS,
@@ -10,7 +11,7 @@ import {
   GALAXY_TINTS,
 } from "./story-state";
 
-type ThreeModule = typeof THREE_NS;
+type ThreeModule = typeof import("./three-lite");
 
 /** Device budget: fewer particles + lower pixel ratio on phones and weak CPUs. */
 function getBudget() {
@@ -22,7 +23,10 @@ function getBudget() {
   // Visual density matches the original look; savings come from shader/compositor
   // fixes plus adaptive pixel ratio, not from thinning out the universe.
   if (w < 768 || coarse) {
-    return { tier: "mobile", particles: 7500, stars: 900, pr: Math.min(dpr, 1.5), size: 2.6, minPr: 0.9 };
+    // Keep the full 14k universe density on phones too; the shader now only
+    // evaluates the 2 active formations per vertex, so density is cheap.
+    // Adaptive DPR protects frame rate on weaker GPUs instead of thinning stars.
+    return { tier: "mobile", particles: 14000, stars: 1200, pr: Math.min(dpr, 1.5), size: 2.6, minPr: 0.85 };
   }
   if (cores <= 4) {
     return { tier: "low", particles: 11000, stars: 1500, pr: Math.min(dpr, 1.5), size: 2.9, minPr: 1 };
@@ -84,7 +88,11 @@ function whenIdle(): Promise<void> {
   });
 }
 
-export default function CosmicStage() {
+export default function CosmicStage({
+  messages,
+}: {
+  messages: Dictionary["stage"];
+}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const wakeRef = useRef<() => void>(() => {});
   const [paused, setPaused] = useState(false);
@@ -111,7 +119,7 @@ export default function CosmicStage() {
       if (disposed) return;
 
       const [THREE, formationsMod, glyphMod, toolsMod, shaders] = await Promise.all([
-        import("three"),
+        import("./three-lite"),
         import("./formations"),
         import("./glyph-atlas"),
         import("./tools-atlas"),
@@ -369,8 +377,8 @@ export default function CosmicStage() {
         if (!cosmicState.paused && rawDt > 0) {
           sampledFrames++;
           if (rawDt > 0.026) slowFrames++;
-          if (sampledFrames >= 90) {
-            if (slowFrames > 45 && pr > budget.minPr) {
+          if (sampledFrames >= 48) {
+            if (slowFrames > 24 && pr > budget.minPr) {
               applyPixelRatio(Math.max(budget.minPr, +(pr - 0.15).toFixed(2)));
             }
             sampledFrames = 0;
@@ -508,10 +516,9 @@ export default function CosmicStage() {
       }
 
       const onPointerMove = (e: PointerEvent) => {
-        if (e.pointerType === "mouse") {
-          pointerX = (e.clientX / window.innerWidth) * 2 - 1;
-          pointerY = (e.clientY / window.innerHeight) * 2 - 1;
-        }
+        if (e.pointerType !== "mouse") return;
+        pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerY = (e.clientY / window.innerHeight) * 2 - 1;
         start();
       };
       const onScroll = () => start();
@@ -618,18 +625,18 @@ export default function CosmicStage() {
         type="button"
         onClick={togglePause}
         aria-pressed={paused}
-        aria-label={paused ? "Resume 3D cosmos simulation" : "Pause 3D cosmos simulation"}
+        aria-label={paused ? messages.resumeAria : messages.pauseAria}
         className="pressable fixed bottom-4 right-5 z-30 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#05080F]/94 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] hover:border-[#93C5FD]/60 md:bottom-6 md:right-10"
       >
         {paused ? (
           <>
             <FiPlay className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-            <span>Play 3D</span>
+            <span>{messages.playLabel}</span>
           </>
         ) : (
           <>
             <FiPause className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-            <span>Pause 3D</span>
+            <span>{messages.pauseLabel}</span>
           </>
         )}
       </button>

@@ -1,0 +1,285 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import CosmicStage from "@/components/cosmos/cosmic-stage";
+import StoryController from "@/components/cosmos/story-controller";
+import GenesisTrajectory from "@/components/cosmos/genesis-trajectory";
+import MultiverseExplorer from "@/components/cosmos/multiverse-explorer";
+import SingularityDeck from "@/components/cosmos/singularity-deck";
+import HorizonArtifacts from "@/components/cosmos/horizon-artifacts";
+import BeyondConsole from "@/components/cosmos/beyond-console";
+import ScrollReveal from "@/components/scroll-reveal";
+import { getShowcaseProjects } from "@/lib/project-api";
+import { getGalleryItems } from "@/lib/gallery-api";
+import { getCertificates } from "@/lib/certificate-api";
+import { getDictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
+
+const { locale } = Astro.props as { locale: Locale };
+const t = getDictionary(locale);
+
+const [projects, allGalleryItems, certificates] = await Promise.all([
+  getShowcaseProjects(),
+  getGalleryItems({ limit: 100 }),
+  getCertificates(),
+]);
+
+let highlightItems = allGalleryItems.filter((item) => item.highlight === true);
+if (highlightItems.length === 0) {
+  highlightItems = allGalleryItems;
+}
+const sortedHighlights = [...highlightItems].sort((a, b) =>
+  b.date.localeCompare(a.date)
+);
+
+const incursionLaws = t.home.incursion.laws;
+---
+
+<Layout locale={locale}>
+  {/* Persistent Full-Viewport Three.js 3D Cosmos + Native Scroll Story Engine */}
+  <CosmicStage client:only="react" messages={t.stage} />
+  <StoryController client:only="react" />
+
+  {/* ═══════════════ CHAPTER 00 · THE VOID (PURE IMMERSIVE 3D OPENING) ═══════════════ */}
+  <section
+    id="chapter-void"
+    class="relative flex min-h-[100svh] w-full flex-col justify-end px-5 pt-24 pb-24 md:px-10 md:pb-28 xl:px-16"
+  >
+    {/* Subtle bottom-only cinema vignette so upper 65% of 3D space stays pure and unobstructed */}
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[48vh]"
+      style={{
+        background:
+          "linear-gradient(to top, rgba(4,5,7,0.92) 0%, rgba(4,5,7,0.52) 52%, rgba(4,5,7,0) 100%)",
+      }}
+    />
+
+    <div class="flex w-full flex-col justify-between gap-8 lg:flex-row lg:items-end">
+      <div>
+        <h1 class="display-1 text-[clamp(3.8rem,10.5vw,9.8rem)] leading-[0.86] text-[#F5F7FA]">
+          Saeful Rohman.
+        </h1>
+        <p class="mt-4 font-serif text-[clamp(1.25rem,2vw,1.75rem)] italic text-[#C7D0DF]">
+          {t.home.heroSubtitle}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 pb-1 font-mono text-xs uppercase tracking-[0.18em]">
+        <a
+          href="#chapter-genesis"
+          class="pressable inline-flex min-h-[44px] items-center gap-2.5 text-[#F5F7FA] transition-colors hover:text-[#93C5FD]"
+        >
+          <span>{t.home.scrollToEnter}</span>
+          <span aria-hidden="true" class="text-[#93C5FD]">&darr;</span>
+        </a>
+        <a
+          href="#chapter-horizon"
+          class="pressable inline-flex min-h-[44px] items-center rounded-full border border-white/20 bg-[#080C14]/90 px-5 py-2 text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#F5F7FA]"
+        >
+          {t.home.artifactsButton}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* ═══════════════ CHAPTER 01 · GENESIS (FULL-WIDTH VERTICAL TRAJECTORY) ═══════════════ */}
+  <section
+    id="chapter-genesis"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
+  >
+    <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="label text-[#93C5FD]">{t.home.genesis.kicker}</p>
+        <ScrollReveal client:visible mode="words" stagger={0.04}>
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+            {t.home.genesis.titleBefore}{" "}
+            <span class="not-italic text-[#93C5FD]">
+              {t.home.genesis.titleAccent}
+            </span>
+          </h2>
+        </ScrollReveal>
+      </div>
+      <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+        {t.home.genesis.paragraph}
+      </p>
+    </div>
+
+    {/* Full-Width 3-Column Collaborator Showcase */}
+    <div class="cosmic-panel mt-16 grid w-full grid-cols-1 divide-y divide-white/10 rounded-3xl md:grid-cols-3 md:divide-x md:divide-y-0">
+      {t.home.genesis.collaborators.map((collaborator) => (
+        <div class="p-8 md:p-10 xl:p-12">
+          <p class="font-mono text-xs uppercase tracking-[0.18em] text-[#93C5FD]">
+            {collaborator.tag}
+          </p>
+          <p class="mt-4 font-serif text-2xl italic leading-snug text-[#F5F7FA] xl:text-3xl">
+            {collaborator.body}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    {/* Full-Width Vertical Scroll-Linked Trajectory (High School -> Magang -> AI -> Mastery) */}
+    <GenesisTrajectory client:visible stages={t.journey} />
+  </section>
+
+  {/* ═══════════════ CHAPTER 02 · THE MULTIVERSE (FULL-WIDTH 4 GALAXIES) ═══════════════ */}
+  <section
+    id="chapter-multiverse"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
+  >
+    <div class="mb-16 grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="label text-[#93C5FD]">{t.home.multiverse.kicker}</p>
+        <ScrollReveal client:visible mode="words" stagger={0.04}>
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+            {t.home.multiverse.titleBefore}{" "}
+            <span class="not-italic text-[#93C5FD]">
+              {t.home.multiverse.titleAccent}
+            </span>
+          </h2>
+        </ScrollReveal>
+      </div>
+      <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+        {t.home.multiverse.paragraph}
+      </p>
+    </div>
+
+    <MultiverseExplorer
+      client:visible
+      groups={t.skills}
+      realms={t.realms}
+      messages={t.multiverse}
+    />
+  </section>
+
+  {/* ═══════════════ CHAPTER 03 · INCURSION (FULL-WIDTH COLLISION) ═══════════════ */}
+  <section
+    id="chapter-incursion"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
+  >
+    <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="label text-[#93C5FD]">{t.home.incursion.kicker}</p>
+        <ScrollReveal client:visible mode="words" stagger={0.04}>
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+            {t.home.incursion.titleBefore}{" "}
+            <span class="not-italic text-[#93C5FD]">
+              {t.home.incursion.titleAccent}
+            </span>
+          </h2>
+        </ScrollReveal>
+      </div>
+      <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+        {t.home.incursion.paragraph}
+      </p>
+    </div>
+
+    <div class="mt-16 grid w-full grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      {incursionLaws.map((law) => (
+        <article class="hover-lift cosmic-panel flex flex-col justify-between rounded-3xl p-7 md:p-9">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
+              {t.home.incursion.lawPrefix} {law.n}
+            </span>
+            <h3 class="mt-4 font-serif text-3xl italic leading-tight text-[#F5F7FA]">
+              {law.title}
+            </h3>
+            <p class="mt-3 text-base leading-relaxed text-[#C7D0DF]">
+              {law.body}
+            </p>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* ═══════════════ CHAPTER 04 · THE SINGULARITY (FULL-WIDTH 3D BLACK HOLE) ═══════════════ */}
+  <section
+    id="chapter-singularity"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
+  >
+    <div class="mb-12 grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="label text-[#93C5FD]">{t.home.singularity.kicker}</p>
+        <ScrollReveal client:visible mode="words" stagger={0.04}>
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+            {t.home.singularity.titleBefore}{" "}
+            <span class="not-italic text-[#93C5FD]">
+              {t.home.singularity.titleAccent}
+            </span>
+          </h2>
+        </ScrollReveal>
+      </div>
+      <p class="cosmic-panel rounded-3xl p-6 text-base leading-relaxed text-[#C7D0DF] lg:col-span-4">
+        {t.home.singularity.paragraph}
+      </p>
+    </div>
+
+    <SingularityDeck client:visible messages={t.singularityDeck} />
+  </section>
+
+  {/* ═══════════════ CHAPTER 05 · EVENT HORIZON (FULL-WIDTH ARTIFACTS) ═══════════════ */}
+  <section
+    id="chapter-horizon"
+    class="relative w-full border-t border-white/10 px-5 py-28 md:px-10 md:py-40 xl:px-16"
+  >
+    <div class="mb-16 flex w-full flex-wrap items-end justify-between gap-6">
+      <div>
+        <p class="label text-[#93C5FD]">{t.home.horizon.kicker}</p>
+        <ScrollReveal client:visible mode="words" stagger={0.04}>
+          <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+            {t.home.horizon.titleBefore}{" "}
+            <span class="not-italic text-[#93C5FD]">
+              {t.home.horizon.titleAccent}
+            </span>
+          </h2>
+        </ScrollReveal>
+      </div>
+      <a
+        href={localePath("/work", locale)}
+        class="pressable cosmic-panel inline-flex min-h-[48px] items-center rounded-full px-7 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+      >
+        {t.home.horizon.archiveCta} ({projects.length})
+      </a>
+    </div>
+
+    <HorizonArtifacts
+      projects={projects}
+      locale={locale}
+      messages={t.horizon}
+    />
+  </section>
+
+  {/* ═══════════════ CHAPTER 06 · BEYOND THE HORIZON (FULL-WIDTH FINALE) ═══════════════ */}
+  <section
+    id="chapter-beyond"
+    class="relative w-full border-t border-white/10 pt-28 pb-32 md:pt-40 md:pb-44"
+  >
+    <div class="mb-20 w-full px-5 md:mb-28 md:px-10 xl:px-16">
+      <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="label text-[#93C5FD]">{t.home.beyond.kicker}</p>
+          <ScrollReveal client:visible mode="words" stagger={0.04}>
+            <h2 class="display-1 mt-4 text-[clamp(3.2rem,8vw,7.5rem)] leading-[0.9]">
+              {t.home.beyond.titleBefore}{" "}
+              <span class="not-italic text-[#93C5FD]">
+                {t.home.beyond.titleAccent}
+              </span>
+            </h2>
+          </ScrollReveal>
+        </div>
+        <p class="text-base leading-relaxed text-[#C7D0DF] md:text-lg lg:col-span-4">
+          {t.home.beyond.paragraph}
+        </p>
+      </div>
+    </div>
+
+    <BeyondConsole
+      client:visible
+      galleryItems={sortedHighlights}
+      certificates={certificates}
+      locale={locale}
+      messages={t.beyond}
+    />
+  </section>
+</Layout>

@@ -1,0 +1,266 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ProjectGallery from "@/components/project-gallery";
+import ScrollReveal from "@/components/scroll-reveal";
+import CosmicCard from "@/components/cosmos/cosmic-card";
+import type { Project } from "@/data/projects";
+import {
+  getAdjacentShowcaseProjects,
+  formatTimeline,
+} from "@/lib/project-api";
+import { getDictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
+
+const { locale, slug, project } = Astro.props as {
+  locale: Locale;
+  slug: string;
+  project: Project;
+};
+const t = getDictionary(locale);
+
+const { prev, next } = await getAdjacentShowcaseProjects(slug);
+const images = project.images ?? [];
+
+function formatStatus(status?: Project["status"]) {
+  if (status === "completed") return t.workDetail.statuses.completed;
+  if (status === "in-progress") return t.workDetail.statuses.inProgress;
+  if (status === "planned") return t.workDetail.statuses.planned;
+  return t.workDetail.statuses.shipped;
+}
+---
+
+<Layout
+  locale={locale}
+  title={`${project.title} | Saeful Rohman`}
+  description={project.tagline}
+>
+  <section class="pt-28 md:pt-36">
+    <div class="w-full px-5 md:px-10 xl:px-14">
+      <a
+        href={localePath("/work", locale)}
+        class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#8F9BB0] transition-colors hover:text-[#93C5FD]"
+      >
+        &larr; {t.workDetail.backToArchive}
+      </a>
+
+      <p class="label mt-8 text-[#93C5FD]">
+        {project.kind} &middot;{" "}
+        {formatTimeline(
+          project.startDate,
+          project.endDate,
+          project.status,
+          locale
+        )}
+      </p>
+
+      <ScrollReveal client:load mode="words" stagger={0.045}>
+        <h1 class="display-1 mt-4 text-[clamp(3.2rem,8.5vw,7rem)]">
+          {project.title}
+        </h1>
+      </ScrollReveal>
+
+      <div
+        data-subpage-reveal
+        class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12 md:items-start"
+      >
+        <p class="text-lg leading-relaxed text-[#C7D0DF] md:col-span-8">
+          {project.tagline}
+        </p>
+        <div class="flex flex-wrap gap-2 md:col-span-4 md:justify-end">
+          {project.technologies.map((s) => (
+            <span class="cosmic-panel rounded-full px-3.5 py-1 font-mono text-xs text-[#C7D0DF]">
+              {s}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Metadata Grid */}
+  <section class="mt-12 w-full px-5 md:px-10 xl:px-14">
+    <dl data-card-grid class="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <CosmicCard client:visible className="cosmic-panel rounded-2xl p-5">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#8F9BB0]">
+          {t.workDetail.role}
+        </dt>
+        <dd class="mt-2 text-sm font-medium text-[#F5F7FA]">{project.role}</dd>
+      </CosmicCard>
+      <CosmicCard client:visible className="cosmic-panel rounded-2xl p-5">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#8F9BB0]">
+          {t.workDetail.timeline}
+        </dt>
+        <dd class="mt-2 text-sm font-medium text-[#F5F7FA]">
+          {formatTimeline(
+            project.startDate,
+            project.endDate,
+            project.status,
+            locale
+          )}
+        </dd>
+      </CosmicCard>
+      <CosmicCard client:visible className="cosmic-panel rounded-2xl p-5">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#8F9BB0]">
+          {t.workDetail.realm}
+        </dt>
+        <dd class="mt-2 text-sm font-medium text-[#F5F7FA]">{project.kind}</dd>
+      </CosmicCard>
+      <CosmicCard client:visible className="cosmic-panel rounded-2xl p-5">
+        <dt class="font-mono text-[11px] uppercase tracking-wider text-[#8F9BB0]">
+          {t.workDetail.status}
+        </dt>
+        <dd class="mt-2 text-sm font-medium text-[#93C5FD]">
+          {formatStatus(project.status)}
+        </dd>
+      </CosmicCard>
+    </dl>
+  </section>
+
+  {images.length > 0 && (
+    <section data-subpage-reveal class="mt-12 w-full px-5 md:px-10 xl:px-14">
+      <ProjectGallery
+        client:idle
+        images={images}
+        title={project.title}
+        messages={t.galleryViewer}
+      />
+    </section>
+  )}
+
+  {/* Case Study Body */}
+  <section class="mt-16 grid w-full grid-cols-1 gap-10 px-5 md:grid-cols-12 md:px-10 xl:px-14">
+    <div data-subpage-reveal class="md:col-span-6">
+      <h2 class="label text-[#93C5FD]">{t.workDetail.problem}</h2>
+      <p class="mt-3 text-base leading-relaxed text-[#C7D0DF]">
+        {project.problem}
+      </p>
+    </div>
+
+    <div data-subpage-reveal class="md:col-span-6">
+      <h2 class="label text-[#93C5FD]">{t.workDetail.overview}</h2>
+      <p class="mt-3 text-base leading-relaxed text-[#C7D0DF]">
+        {project.description}
+      </p>
+    </div>
+
+    <div data-subpage-reveal class="md:col-span-7">
+      <h2 class="label text-[#93C5FD]">{t.workDetail.approach}</h2>
+      <ol class="mt-4 space-y-4">
+        {project.approach.map((a, i) => (
+          <li class="grid grid-cols-[auto_1fr] gap-4 border-b border-white/10 pb-4 text-sm leading-relaxed text-[#C7D0DF] last:border-0">
+            <span class="font-mono text-xs text-[#93C5FD]">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span>{a}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="md:col-span-5">
+      <h2 class="label text-[#93C5FD]">{t.workDetail.outcome}</h2>
+      <ul data-card-grid class="mt-4 space-y-3">
+        {project.outcome.map((o) => (
+          <li>
+            <CosmicCard
+              client:visible
+              maxTilt={2.5}
+              className="cosmic-panel rounded-xl p-4"
+            >
+              <div class="flex items-start gap-3 text-sm leading-relaxed text-[#E2E8F0]">
+                <span
+                  aria-hidden="true"
+                  class="mt-1.5 block h-1.5 w-1.5 shrink-0 rounded-full bg-[#93C5FD]"
+                />
+                <span>{o}</span>
+              </div>
+            </CosmicCard>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    {project.features && project.features.length > 0 && (
+      <div class="md:col-span-12">
+        <h2 class="label text-[#93C5FD]">{t.workDetail.keyFeatures}</h2>
+        <ul data-card-grid class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {project.features.map((feature) => (
+            <li>
+              <CosmicCard
+                client:visible
+                maxTilt={2.5}
+                className="cosmic-panel h-full rounded-xl px-4 py-3.5 text-sm text-[#C7D0DF]"
+              >
+                {feature}
+              </CosmicCard>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {project.links && project.links.length > 0 && (
+      <div data-subpage-reveal class="md:col-span-12">
+        <h2 class="label text-[#93C5FD]">{t.workDetail.externalLinks}</h2>
+        <div class="mt-4 flex flex-wrap gap-3">
+          {project.links.map((l) => (
+            <a
+              href={l.href}
+              target={l.href.startsWith("http") ? "_blank" : undefined}
+              rel="noreferrer"
+              class="pressable cosmic-panel inline-flex min-h-[44px] items-center rounded-full px-6 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
+            >
+              {l.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  {/* Prev / Next Navigation */}
+  <section class="mt-20 w-full px-5 pb-12 md:px-10 xl:px-14">
+    <div data-card-grid class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      {prev && (
+        <a
+          href={localePath(`/work/${prev.slug}`, locale)}
+          class="block rounded-2xl"
+        >
+          <CosmicCard
+            client:visible
+            maxTilt={2.5}
+            className="cosmic-panel h-full rounded-2xl p-6 md:p-8"
+          >
+            <span class="font-mono text-xs text-[#8F9BB0]">
+              &larr; {t.workDetail.previous}
+            </span>
+            <h3 class="mt-2 font-serif text-3xl italic text-[#F5F7FA] transition-colors group-hover:text-[#93C5FD]">
+              {prev.title}
+            </h3>
+            <p class="mt-2 text-sm text-[#8F9BB0]">{prev.tagline}</p>
+          </CosmicCard>
+        </a>
+      )}
+      {next && (
+        <a
+          href={localePath(`/work/${next.slug}`, locale)}
+          class="block rounded-2xl"
+        >
+          <CosmicCard
+            client:visible
+            maxTilt={2.5}
+            className="cosmic-panel h-full rounded-2xl p-6 md:p-8 md:text-right"
+          >
+            <span class="font-mono text-xs text-[#8F9BB0]">
+              {t.workDetail.next} &rarr;
+            </span>
+            <h3 class="mt-2 font-serif text-3xl italic text-[#F5F7FA] transition-colors group-hover:text-[#93C5FD]">
+              {next.title}
+            </h3>
+            <p class="mt-2 text-sm text-[#8F9BB0]">{next.tagline}</p>
+          </CosmicCard>
+        </a>
+      )}
+    </div>
+  </section>
+</Layout>

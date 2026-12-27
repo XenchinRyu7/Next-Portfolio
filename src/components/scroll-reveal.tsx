@@ -11,6 +11,10 @@ type Props = {
   start?: string;
 };
 
+// Static utility class + CSS transitions instead of loading GSAP/ScrollTrigger
+// (112 KB) on mobile just for one-shot entrance reveals.
+const EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
+
 function splitTextNodes(node: Node) {
   const children = Array.from(node.childNodes);
   for (const child of children) {
@@ -54,72 +58,117 @@ export default function ScrollReveal({
     ).matches;
     if (reduce) return;
 
-    let disposed = false;
-    let revertCtx: (() => void) | undefined;
+    // Convert "top 86%" style offset into a negative bottom rootMargin.
+    const topPercent = Number(start.match(/top\s+(\d+(?:\.\d+)?)%/)?.[1] ?? 86);
+    const rootMargin = `0px 0px -${Math.max(0, 100 - topPercent)}% 0px`;
 
-    (async () => {
-      const [{ gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/dist/ScrollTrigger"),
-      ]);
+    let nodes: HTMLElement[] = [];
+    let duration = 0.85;
+    const timeouts: number[] = [];
 
-      if (disposed || !ref.current) return;
-      gsap.registerPlugin(ScrollTrigger);
+    const clearInline = (node: HTMLElement) => {
+      node.style.removeProperty("opacity");
+      node.style.removeProperty("transform");
+      node.style.removeProperty("clip-path");
+      node.style.removeProperty("transition");
+      node.style.removeProperty("will-change");
+    };
 
-      if (mode === "words") {
-        const headings = el.querySelectorAll("h1, h2, h3, p[data-split]");
-        headings.forEach((h) => {
-          if (h.getAttribute("data-split-done") === "1") return;
-          splitTextNodes(h);
-          h.setAttribute("data-split-done", "1");
-        });
+    if (mode === "words") {
+      const headings = el.querySelectorAll("h1, h2, h3, p[data-split]");
+      headings.forEach((h) => {
+        if (h.getAttribute("data-split-done") === "1") return;
+        splitTextNodes(h);
+        h.setAttribute("data-split-done", "1");
+      });
+      nodes = Array.from(
+        el.querySelectorAll<HTMLElement>(".sr-word-inner")
+      );
+      nodes.forEach((node) => {
+        node.style.opacity = "0";
+        node.style.transform = "translate3d(0, 0.7em, 0)";
+        node.style.willChange = "transform, opacity";
+      });
+    } else if (mode === "block") {
+      duration = 0.95;
+      nodes = [el];
+      el.style.opacity = "0";
+      el.style.clipPath = "inset(100% 0 0 0)";
+      el.style.willChange = "opacity, clip-path";
+    } else {
+      nodes = (
+        el.children.length > 0 ? Array.from(el.children) : [el]
+      ) as HTMLElement[];
+      nodes.forEach((node) => {
+        node.style.opacity = "0";
+        node.style.transform = "translate3d(0, 28px, 0)";
+        node.style.willChange = "transform, opacity";
+      });
+    }
 
-        const ctx = gsap.context(() => {
-          gsap.from(el.querySelectorAll(".sr-word-inner"), {
-            y: "0.7em",
-            opacity: 0,
-            duration: 0.85,
-            ease: "power3.out",
-            stagger,
-            delay,
-            clearProps: "transform,opacity",
-            scrollTrigger: { trigger: el, start, once: true },
-          });
-        }, el);
-        revertCtx = () => ctx.revert();
-      } else if (mode === "block") {
-        const ctx = gsap.context(() => {
-          gsap.from(el, {
-            clipPath: "inset(100% 0 0 0)",
-            opacity: 0,
-            duration: 0.95,
-            ease: "power3.out",
-            delay,
-            scrollTrigger: { trigger: el, start, once: true },
-          });
-        }, el);
-        revertCtx = () => ctx.revert();
+    let started = false;
+    let raf = 0;
+    let observer: IntersectionObserver | undefined;
+
+    const animate = () => {
+      if (started) return;
+      started = true;
+      observer?.disconnect();
+
+      if (mode === "block") {
+        el.style.transition = `opacity ${duration}s ${EASE}, clip-path ${duration}s ${EASE}`;
+        el.style.transitionDelay = `${delay}s`;
       } else {
-        const targets = el.children.length > 0 ? el.children : [el];
-        const ctx = gsap.context(() => {
-          gsap.from(targets, {
-            y: 28,
-            opacity: 0,
-            duration: 0.85,
-            ease: "power3.out",
-            stagger,
-            delay,
-            clearProps: "transform,opacity",
-            scrollTrigger: { trigger: el, start, once: true },
-          });
-        }, el);
-        revertCtx = () => ctx.revert();
+        nodes.forEach((node, i) => {
+          const nodeDelay = delay + i * stagger;
+          if (mode === "words") {
+            node.style.transition = `opacity ${duration}s ${EASE} ${nodeDelay}s, transform ${duration}s ${EASE} ${nodeDelay}s`;
+          } else {
+            node.style.transition = `opacity ${duration}s ${EASE} ${nodeDelay}s, transform ${duration}s ${EASE} ${nodeDelay}s`;
+          }
+        });
       }
-    })();
+
+      // One frame ensures the hidden state was committed before transitioning.
+      raf = requestAnimationFrame(() => {
+        if (mode === "block") {
+          el.style.opacity = "1";
+          el.style.clipPath = "inset(0% 0 0 0)";
+        } else {
+          nodes.forEach((node) => {
+            node.style.opacity = "1";
+            node.style.transform = "translate3d(0, 0, 0)";
+          });
+        }
+      });
+
+      const lastDelay =
+        mode === "block" ? delay : delay + Math.max(0, nodes.length - 1) * stagger;
+      const totalMs = (lastDelay + duration) * 1000 + 120;
+      timeouts.push(
+        window.setTimeout(() => {
+          nodes.forEach((node) => clearInline(node));
+        }, totalMs)
+      );
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      animate();
+    } else {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) animate();
+        },
+        { rootMargin, threshold: 0 }
+      );
+      observer.observe(el);
+    }
 
     return () => {
-      disposed = true;
-      revertCtx?.();
+      observer?.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      timeouts.forEach((id) => clearTimeout(id));
+      nodes.forEach((node) => clearInline(node));
     };
   }, [mode, stagger, delay, start]);
 

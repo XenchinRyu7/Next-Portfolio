@@ -1,0 +1,13 @@
+---
+import GalleryDetailPage from "@/views/GalleryDetailPage.astro";
+import { getGalleryItem } from "@/lib/gallery-api";
+
+const id = Astro.params.id ?? "";
+const item = await getGalleryItem(id);
+
+if (!item) {
+  return Astro.redirect("/404");
+}
+---
+
+<GalleryDetailPage locale="id" item={item} />

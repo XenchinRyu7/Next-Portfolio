@@ -6,19 +6,25 @@ import { FiArrowUpRight } from "react-icons/fi";
 import type { Project } from "@/data/projects";
 import { formatTimeline } from "@/lib/project-api";
 import CosmicCard from "@/components/cosmos/cosmic-card";
+import type { Dictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
 
 export default function ProjectCard({
   project,
   index,
+  locale,
+  messages,
 }: {
   project: Project;
   index: number;
+  locale: Locale;
+  messages: Dictionary["work"]["card"];
 }) {
   return (
     <Link
-      href={`/work/${project.slug}`}
+      href={localePath(`/work/${project.slug}`, locale)}
       className="block h-full rounded-2xl"
-      aria-label={`${project.title}, open case study`}
+      aria-label={`${project.title}, ${messages.inspect}`}
     >
       <CosmicCard
         as="article"
@@ -29,7 +35,7 @@ export default function ProjectCard({
           {project.images?.[0] ? (
             <Image
               src={project.images[0].url}
-              alt={project.images[0].alt || `Thumbnail of ${project.title}`}
+              alt={project.images[0].alt || `${messages.thumbnailPrefix} ${project.title}`}
               fill
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
               sizes="(max-width: 768px) 100vw, 33vw"
@@ -57,7 +63,8 @@ export default function ProjectCard({
               {formatTimeline(
                 project.startDate,
                 project.endDate,
-                project.status
+                project.status,
+                locale
               )}
             </p>
             <h3 className="mt-2 font-serif text-3xl italic leading-tight text-[#F5F7FA] transition-colors group-hover:text-[#93C5FD]">
@@ -79,7 +86,7 @@ export default function ProjectCard({
           </div>
 
           <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#C7D0DF] group-hover:text-[#F5F7FA]">
-            <span>Inspect case study</span>
+            <span>{messages.inspect}</span>
             <FiArrowUpRight
               aria-hidden="true"
               className="h-4 w-4 text-[#93C5FD] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"

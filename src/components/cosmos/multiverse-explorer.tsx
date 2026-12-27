@@ -2,39 +2,20 @@
 
 import React, { useState } from "react";
 import clsx from "clsx";
-import { skillGroups } from "@/data/skills";
+import type { SkillGroup } from "@/data/skills";
+import type { Dictionary } from "@/i18n";
 import { setFocusedGalaxy } from "./story-state";
 
-const REALM_DETAILS: Record<
-  string,
-  {
-    sector: string;
-    narrative: string;
-  }
-> = {
-  "01": {
-    sector: "GALAXY α · POCKET ORBIT",
-    narrative:
-      "Tactile handheld applications engineered for offline resilience, deep-link routing, push orchestration, and responsive gesture physics.",
-  },
-  "02": {
-    sector: "GALAXY β · CORE ARCHITECTURE",
-    narrative:
-      "End-to-end web architectures spanning relational databases, distributed type-safe APIs, containerized deploys, and high-contrast interfaces.",
-  },
-  "03": {
-    sector: "GALAXY γ · INTERACTIVE PHYSICS",
-    narrative:
-      "Playable worlds built in Unity and Godot where frame-time budgets, custom shaders, physics loops, and tactile game feel drive every interaction.",
-  },
-  "04": {
-    sector: "GALAXY δ · AUTONOMOUS HORIZON",
-    narrative:
-      "Multi-agent LLM pipelines, vector retrieval systems, and deterministic tool workflows that execute complex tasks reliably in production.",
-  },
-};
+export default function MultiverseExplorer({
+  groups,
+  realms,
+  messages,
+}: {
+  groups: SkillGroup[];
+  realms: Dictionary["realms"];
+  messages: Dictionary["multiverse"];
+}) {
 
-export default function MultiverseExplorer() {
   const [selected, setSelected] = useState<number>(-1);
 
   const handleSelect = (idx: number) => {
@@ -43,16 +24,16 @@ export default function MultiverseExplorer() {
     setFocusedGalaxy(next);
   };
 
-  const activeGroup = selected >= 0 ? skillGroups[selected] : null;
-  const activeMeta = activeGroup ? REALM_DETAILS[activeGroup.tag] : null;
+  const activeGroup = selected >= 0 ? groups[selected] : null;
+  const activeMeta = activeGroup ? realms[activeGroup.tag as keyof Dictionary["realms"]] : null;
 
   return (
     <div className="w-full space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/10 py-5">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#C7D0DF] md:text-sm">
           {selected === -1
-            ? "3D Camera: Wide cluster overview · select any galaxy to fly in"
-            : `3D Camera locked on ${activeMeta?.sector ?? "Galaxy"}`}
+            ? messages.cameraOverview
+            : `${messages.cameraLockedPrefix} ${activeMeta?.sector ?? messages.galaxyFallback}`}
         </p>
 
         {selected !== -1 && (
@@ -61,15 +42,15 @@ export default function MultiverseExplorer() {
             onClick={() => handleSelect(-1)}
             className="pressable rounded-full border border-[#93C5FD]/60 bg-[#93C5FD]/15 px-5 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD] hover:bg-[#93C5FD]/25"
           >
-            Reset cluster camera
+            {messages.resetCamera}
           </button>
         )}
       </div>
 
       <div className="grid w-full grid-cols-1 gap-6 lg:grid-cols-2 xl:gap-8">
-        {skillGroups.map((group, idx) => {
+        {groups.map((group, idx) => {
           const isFocused = selected === idx;
-          const meta = REALM_DETAILS[group.tag];
+          const meta = realms[group.tag as keyof Dictionary["realms"]];
           return (
             <div
               key={group.tag}
@@ -83,7 +64,7 @@ export default function MultiverseExplorer() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#93C5FD]">
-                    {meta?.sector ?? `GALAXY ${group.tag}`}
+                    {meta?.sector ?? `${messages.galaxyFallback} ${group.tag}`}
                   </span>
                   <button
                     type="button"
@@ -96,7 +77,7 @@ export default function MultiverseExplorer() {
                         : "border-white/15 bg-white/[0.04] text-[#F5F7FA] hover:border-[#93C5FD]/60"
                     )}
                   >
-                    {isFocused ? "Focused in 3D" : "Fly to galaxy"}
+                    {isFocused ? messages.focusedIn3d : messages.flyToGalaxy}
                   </button>
                 </div>
 

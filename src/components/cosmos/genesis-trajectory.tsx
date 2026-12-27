@@ -2,13 +2,17 @@
 
 import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
-import { journey } from "@/data/journey";
+import type { JourneyStage } from "@/data/journey";
 
 /**
  * Grand full-width vertical scroll-linked Genesis Trajectory (Chapter 01).
  * Stages flow downward along a central glowing GPU-driven orbital spine.
  */
-export default function GenesisTrajectory() {
+export default function GenesisTrajectory({
+  stages,
+}: {
+  stages: JourneyStage[];
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const beamRef = useRef<HTMLDivElement>(null);
 
@@ -84,7 +88,7 @@ export default function GenesisTrajectory() {
       />
 
       <ol className="space-y-12 md:space-y-20">
-        {journey.map((stage, i) => {
+        {stages.map((stage, i) => {
           const isLeft = i % 2 === 0;
           return (
             <li

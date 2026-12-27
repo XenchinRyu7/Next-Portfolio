@@ -15,7 +15,15 @@ export default defineConfig({
     tailwind({
       configFile: "./tailwind.config.ts",
     }),
-    sitemap(),
+    sitemap({
+      i18n: {
+        defaultLocale: "en",
+        locales: {
+          en: "en",
+          id: "id",
+        },
+      },
+    }),
   ],
   vite: {
     envPrefix: ["PUBLIC_", "NEXT_PUBLIC_"],
