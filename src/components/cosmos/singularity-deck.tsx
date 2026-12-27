@@ -2,23 +2,27 @@
 
 import React, { useRef, useState } from "react";
 import clsx from "clsx";
+import type { Dictionary } from "@/i18n";
 import { cosmicState, wakeCosmos } from "./story-state";
 
 type Preset = {
-  id: string;
-  label: string;
+  id: "default" | "equatorial" | "polar" | "grazing";
   yaw: number;
   pitch: number;
 };
 
 const PRESETS: Preset[] = [
-  { id: "default", label: "Gargantua Tilt", yaw: 0, pitch: 0 },
-  { id: "equatorial", label: "Equatorial Rim", yaw: -0.65, pitch: 0.24 },
-  { id: "polar", label: "High Inclination", yaw: 0.45, pitch: -0.62 },
-  { id: "grazing", label: "Photon Sphere", yaw: 1.05, pitch: 0.08 },
+  { id: "default", yaw: 0, pitch: 0 },
+  { id: "equatorial", yaw: -0.65, pitch: 0.24 },
+  { id: "polar", yaw: 0.45, pitch: -0.62 },
+  { id: "grazing", yaw: 1.05, pitch: 0.08 },
 ];
 
-export default function SingularityDeck() {
+export default function SingularityDeck({
+  messages,
+}: {
+  messages: Dictionary["singularityDeck"];
+}) {
   const [activePreset, setActivePreset] = useState<string>("default");
   const [dragging, setDragging] = useState(false);
   const [swallowed, setSwallowed] = useState(false);
@@ -76,7 +80,7 @@ export default function SingularityDeck() {
   return (
     <div
       role="region"
-      aria-label="Interactive 3D Black Hole orbit deck. Drag horizontally or vertically to rotate camera angle."
+      aria-label={messages.ariaLabel}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -90,12 +94,10 @@ export default function SingularityDeck() {
     >
       <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.18em] text-[#C7D0DF]">
         <span className="rounded-full border border-white/15 bg-[#05080F]/92 px-4 py-2">
-          13 Stack Relics in Accretion Orbit &middot; Scroll down to swallow
+          {messages.badge}
         </span>
         <span className="rounded-full border border-white/15 bg-[#05080F]/92 px-4 py-2 text-[#93C5FD]">
-          {dragging
-            ? "Orbiting singularity..."
-            : "Drag anywhere inside frame to orbit 3D black hole"}
+          {dragging ? messages.orbiting : messages.dragHint}
         </span>
       </div>
 
@@ -119,7 +121,7 @@ export default function SingularityDeck() {
                     : "border-white/15 bg-[#05080F]/92 text-[#F5F7FA] hover:border-[#93C5FD]/60"
                 )}
               >
-                {preset.label}
+                {messages.presets[preset.id]}
               </button>
             );
           })}
@@ -137,14 +139,14 @@ export default function SingularityDeck() {
                 : "border-white/15 bg-[#05080F]/92 text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#F5F7FA]"
             )}
           >
-            {swallowed ? "Restore Orbit" : "Pull Into Horizon"}
+            {swallowed ? messages.restoreOrbit : messages.pullIntoHorizon}
           </button>
 
           <a
             href="#chapter-horizon"
             className="pressable inline-flex min-h-[44px] items-center rounded-full border border-white/15 bg-[#05080F]/92 px-5 py-2 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
           >
-            Cross event horizon &darr;
+            {messages.crossHorizon} &darr;
           </a>
         </div>
       </div>

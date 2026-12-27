@@ -6,11 +6,19 @@ import { FiSearch, FiCalendar, FiInbox } from "react-icons/fi";
 import type { GalleryItem } from "@/lib/gallery-api";
 import ProjectGallery from "@/components/project-gallery";
 import CosmicCard from "@/components/cosmos/cosmic-card";
+import type { Dictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
 
 export default function GalleryList({
   initialItems,
+  locale,
+  messages,
+  viewerMessages,
 }: {
   initialItems: GalleryItem[];
+  locale: Locale;
+  messages: Dictionary["gallery"];
+  viewerMessages: Dictionary["galleryViewer"];
 }) {
   const [search, setSearch] = useState("");
 
@@ -23,7 +31,7 @@ export default function GalleryList({
     <div className="space-y-12">
       <div className="relative w-full max-w-md">
         <label htmlFor="gallery-search" className="sr-only">
-          Search gallery activities
+          {messages.searchAria}
         </label>
         <span
           aria-hidden="true"
@@ -36,7 +44,7 @@ export default function GalleryList({
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search activities, workshops, or dates..."
+          placeholder={messages.searchPlaceholder}
           className="cosmic-panel min-h-[46px] w-full rounded-full py-3 pl-11 pr-16 text-sm text-[#F5F7FA] placeholder:text-[#8F9BB0]/70 focus:border-[#93C5FD] focus:outline-none"
         />
         {search && (
@@ -45,7 +53,7 @@ export default function GalleryList({
             onClick={() => setSearch("")}
             className="absolute inset-y-0 right-4 flex items-center px-2 font-mono text-xs text-[#8F9BB0] hover:text-[#F5F7FA]"
           >
-            Clear
+            {messages.clear}
           </button>
         )}
       </div>
@@ -54,14 +62,14 @@ export default function GalleryList({
         <div className="cosmic-panel flex flex-col items-center justify-center rounded-2xl border-dashed py-16 text-center">
           <FiInbox className="mb-4 h-9 w-9 text-[#8F9BB0]" aria-hidden="true" />
           <p className="text-base text-[#C7D0DF]">
-            No activities match &ldquo;{search}&rdquo;.
+            {messages.noMatch} &ldquo;{search}&rdquo;.
           </p>
           <button
             type="button"
             onClick={() => setSearch("")}
             className="pressable mt-4 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60"
           >
-            Reset filter
+            {messages.resetFilter}
           </button>
         </div>
       ) : (
@@ -97,10 +105,10 @@ export default function GalleryList({
                     </p>
                     <div className="mt-6">
                       <Link
-                        href={`/gallery/${item.id}`}
+                        href={localePath(`/gallery/${item.id}`, locale)}
                         className="pressable inline-flex min-h-[42px] items-center rounded-full border border-white/15 bg-white/[0.04] px-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
                       >
-                        View event details
+                        {messages.viewDetails}
                       </Link>
                     </div>
                   </div>
@@ -110,6 +118,7 @@ export default function GalleryList({
                       images={item.images}
                       title={item.title}
                       maxImages={4}
+                      messages={viewerMessages}
                     />
                   </div>
                 </div>

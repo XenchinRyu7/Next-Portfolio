@@ -3,8 +3,13 @@
 import React from "react";
 import { FiDownload, FiExternalLink, FiFileText } from "react-icons/fi";
 import CosmicCard from "@/components/cosmos/cosmic-card";
+import type { Dictionary } from "@/i18n";
 
-export default function CVSection() {
+export default function CVSection({
+  messages,
+}: {
+  messages: Dictionary["cv"];
+}) {
   return (
     <section
       suppressHydrationWarning
@@ -19,15 +24,13 @@ export default function CVSection() {
             <div className="md:col-span-7">
               <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
                 <FiFileText className="h-4 w-4" aria-hidden="true" />
-                <span>Curriculum Vitae</span>
+                <span>{messages.kicker}</span>
               </div>
               <h3 className="mt-3 font-serif text-3xl italic text-[#F5F7FA] md:text-4xl">
-                Complete engineering dossier in one PDF.
+                {messages.title}
               </h3>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#C7D0DF] md:text-base">
-                Full career trajectory, core technical stack, Informatics
-                Engineering degree (GPA 3.83), and shipped systems across web,
-                mobile, games, and autonomous AI.
+                {messages.paragraph}
               </p>
             </div>
 
@@ -39,7 +42,7 @@ export default function CVSection() {
                 className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-2.5 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-white/35"
               >
                 <FiExternalLink className="h-4 w-4" aria-hidden="true" />
-                <span>Preview PDF</span>
+                <span>{messages.previewPdf}</span>
               </a>
               <a
                 href="/files/Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
@@ -47,7 +50,7 @@ export default function CVSection() {
                 className="pressable inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-6 py-2.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#040507] hover:bg-[#93C5FD]"
               >
                 <FiDownload className="h-4 w-4" aria-hidden="true" />
-                <span>Download CV</span>
+                <span>{messages.downloadCv}</span>
               </a>
             </div>
           </div>

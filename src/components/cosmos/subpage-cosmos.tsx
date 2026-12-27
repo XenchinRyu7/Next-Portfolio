@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { FiPause, FiPlay } from "react-icons/fi";
+import type { Dictionary } from "@/i18n";
 
 const EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 
@@ -10,7 +11,11 @@ const EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
  * for subpages (/work, /gallery, /certificates, /about, /contact) so they feel
  * alive and connected to the homepage 3D universe without heavy GPU overhead.
  */
-export default function SubpageCosmos() {
+export default function SubpageCosmos({
+  messages,
+}: {
+  messages: Dictionary["space"];
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nebulaRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
@@ -325,22 +330,18 @@ export default function SubpageCosmos() {
         type="button"
         onClick={togglePause}
         aria-pressed={paused}
-        aria-label={
-          paused
-            ? "Resume background starfield"
-            : "Pause background starfield"
-        }
+        aria-label={paused ? messages.resumeAria : messages.pauseAria}
         className="pressable fixed bottom-4 right-5 z-30 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#05080F]/94 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] hover:border-[#93C5FD]/60 md:bottom-6 md:right-10"
       >
         {paused ? (
           <>
             <FiPlay className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-            <span>Play Space</span>
+            <span>{messages.playLabel}</span>
           </>
         ) : (
           <>
             <FiPause className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-            <span>Pause Space</span>
+            <span>{messages.pauseLabel}</span>
           </>
         )}
       </button>

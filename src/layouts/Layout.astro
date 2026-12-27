@@ -4,21 +4,37 @@ import Footer from "@/components/footer";
 import SmoothScroll from "@/components/smooth-scroll";
 import TerminalPopup from "@/components/terminal-popup";
 import SubpageCosmos from "@/components/cosmos/subpage-cosmos";
+import { getDictionary } from "@/i18n";
+import {
+  localeMeta,
+  stripLocalePath,
+  switchLocalePath,
+  type Locale,
+} from "@/i18n/config";
 import "@/styles/globals.css";
 
 interface Props {
   title?: string;
   description?: string;
+  locale?: Locale;
 }
 
-const {
-  title = "Saeful Rohman | Code, Multiverse & Singularity Portfolio",
-  description = "Interactive 3D cosmic storytelling portfolio of Saeful Rohman, a fullstack software engineer building web platforms, mobile apps, games, and autonomous AI agents.",
-} = Astro.props;
+const { title, description, locale = "en" } = Astro.props;
+const t = getDictionary(locale);
+const resolvedTitle = title ?? t.meta.homeTitle;
+const resolvedDescription = description ?? t.meta.homeDescription;
 
-const isHome = Astro.url.pathname === "/";
+const rawPath = Astro.url.pathname || "/";
+const normalizedPath =
+  rawPath === "/" ? "/" : rawPath.replace(/\/+$/, "") || "/";
+const basePath = stripLocalePath(normalizedPath);
+const isHome = basePath === "/";
 const siteOrigin = Astro.site ?? new URL("https://www.saefulrohman.dev");
-const canonicalURL = new URL(Astro.url.pathname, siteOrigin).href;
+const canonicalURL = new URL(normalizedPath, siteOrigin).href;
+const enURL = new URL(switchLocalePath(normalizedPath, "en"), siteOrigin).href;
+const idURL = new URL(switchLocalePath(normalizedPath, "id"), siteOrigin).href;
+const alternateLocale: Locale = locale === "id" ? "en" : "id";
+const alternateHref = switchLocalePath(normalizedPath, alternateLocale);
 
 // Public content pages: let the edge/CDN cache rendered HTML briefly so mobile
 // visitors do not pay the upstream API fetch latency on every navigation.
@@ -29,34 +45,38 @@ Astro.response.headers.set(
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={localeMeta[locale].htmlLang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
 
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta
-      name="keywords"
-      content="Saeful Rohman, Software Engineer, Fullstack Developer, AI Engineer, Autonomous Agents, Game Developer, Three.js Portfolio, Informatics Engineering"
-    />
+    <title>{resolvedTitle}</title>
+    <meta name="description" content={resolvedDescription} />
+    <meta name="keywords" content={t.meta.keywords} />
     <meta name="author" content="Saeful Rohman" />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" hreflang={localeMeta.en.hreflang} href={enURL} />
+    <link rel="alternate" hreflang={localeMeta.id.hreflang} href={idURL} />
+    <link rel="alternate" hreflang="x-default" href={enURL} />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonicalURL} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:site_name" content="Saeful Rohman Portfolio" />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={resolvedTitle} />
+    <meta property="og:description" content={resolvedDescription} />
+    <meta property="og:site_name" content={t.meta.siteName} />
+    <meta property="og:locale" content={localeMeta[locale].ogLocale} />
+    <meta
+      property="og:locale:alternate"
+      content={localeMeta[alternateLocale].ogLocale}
+    />
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:url" content={canonicalURL} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
+    <meta property="twitter:title" content={resolvedTitle} />
+    <meta property="twitter:description" content={resolvedDescription} />
 
     <!-- Google Fonts: Cormorant Garamond (Editorial Cinema), Plus Jakarta Sans (Crisp UI), JetBrains Mono (Cosmic Telemetry) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -95,15 +115,26 @@ Astro.response.headers.set(
       href="#main-content"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-[var(--accent-ink)]"
     >
-      Skip to main content
+      {t.common.skipToContent}
     </a>
     <SmoothScroll client:idle />
-    {!isHome && <SubpageCosmos client:only="react" />}
-    <Nav client:load />
+    {
+      !isHome && (
+        <SubpageCosmos client:only="react" messages={t.space} />
+      )
+    }
+    <Nav
+      client:load
+      locale={locale}
+      pathname={normalizedPath}
+      alternateHref={alternateHref}
+      messages={t.nav}
+      common={t.common}
+    />
     <main id="main-content" class="relative z-10">
       <slot />
     </main>
-    <Footer />
-    <TerminalPopup client:idle />
+    <Footer locale={locale} messages={t.footer} />
+    <TerminalPopup client:idle messages={t.terminal} />
   </body>
 </html>

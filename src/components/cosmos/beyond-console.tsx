@@ -16,6 +16,8 @@ import {
 } from "react-icons/fi";
 import type { GalleryItem } from "@/lib/gallery-api";
 import type { Certificate } from "@/lib/certificate-api";
+import type { Dictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
 
 /**
  * Grand full-width vertical Emergence Sequence (Chapter 06 · Beyond).
@@ -25,9 +27,13 @@ import type { Certificate } from "@/lib/certificate-api";
 export default function BeyondConsole({
   galleryItems,
   certificates,
+  locale,
+  messages,
 }: {
   galleryItems: GalleryItem[];
   certificates: Certificate[];
+  locale: Locale;
+  messages: Dictionary["beyond"];
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -46,15 +52,16 @@ export default function BeyondConsole({
         <div className="w-full px-5 md:px-10 xl:px-16">
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="label text-[#93C5FD]">Field Chronicles</p>
+              <p className="label text-[#93C5FD]">{messages.fieldChroniclesLabel}</p>
               <h3 className="display-1 mt-3 text-[clamp(2.6rem,6vw,5.4rem)]">
-                Moments &amp;{" "}
-                <span className="not-italic text-[#C7D0DF]">milestones.</span>
+                {messages.fieldTitleBefore}{" "}
+                <span className="not-italic text-[#C7D0DF]">
+                  {messages.fieldTitleAccent}
+                </span>
               </h3>
             </div>
             <p className="max-w-lg text-base leading-relaxed text-[#C7D0DF] md:text-lg">
-              Speaking engagements, developer workshops, and field sessions
-              across software architecture and autonomous AI engineering.
+              {messages.fieldParagraph}
             </p>
           </div>
 
@@ -136,10 +143,10 @@ export default function BeyondConsole({
 
               <div className="flex justify-end">
                 <Link
-                  href="/gallery"
+                  href={localePath("/gallery", locale)}
                   className="pressable cosmic-panel inline-flex min-h-[46px] items-center gap-2.5 rounded-full px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
                 >
-                  <span>Open full gallery</span>
+                  <span>{messages.openFullGallery}</span>
                   <FiArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
@@ -187,7 +194,7 @@ export default function BeyondConsole({
                       prev > 0 ? prev - 1 : teaserItems.length - 1
                     )
                   }
-                  aria-label="Previous chronicle"
+                  aria-label={messages.previousChronicleAria}
                   className="pressable cosmic-panel inline-flex h-11 w-11 items-center justify-center rounded-full font-mono text-sm text-[#F5F7FA]"
                 >
                   &larr;
@@ -199,7 +206,7 @@ export default function BeyondConsole({
                       prev < teaserItems.length - 1 ? prev + 1 : 0
                     )
                   }
-                  aria-label="Next chronicle"
+                  aria-label={messages.nextChronicleAria}
                   className="pressable cosmic-panel inline-flex h-11 w-11 items-center justify-center rounded-full font-mono text-sm text-[#F5F7FA]"
                 >
                   &rarr;
@@ -207,10 +214,10 @@ export default function BeyondConsole({
               </div>
 
               <Link
-                href="/gallery"
+                href={localePath("/gallery", locale)}
                 className="pressable cosmic-panel inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA]"
               >
-                <span>Full gallery</span>
+                <span>{messages.fullGallery}</span>
                 <FiArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -223,11 +230,11 @@ export default function BeyondConsole({
         <div className="w-full overflow-hidden border-t border-white/10 pt-24 md:pt-32">
           <div className="mb-12 flex w-full flex-col justify-between gap-6 px-5 md:flex-row md:items-end md:px-10 xl:px-16">
             <div>
-              <p className="label text-[#93C5FD]">Verified Credentials</p>
+              <p className="label text-[#93C5FD]">{messages.credentialsLabel}</p>
               <h3 className="display-1 mt-3 text-[clamp(2.6rem,6vw,5.2rem)]">
-                Validated{" "}
+                {messages.credentialsTitleBefore}{" "}
                 <span className="not-italic text-[#C7D0DF]">
-                  certifications.
+                  {messages.credentialsTitleAccent}
                 </span>
               </h3>
             </div>
@@ -238,9 +245,7 @@ export default function BeyondConsole({
                 onClick={() => setPaused((p) => !p)}
                 aria-pressed={paused}
                 aria-label={
-                  paused
-                    ? "Resume credentials scroll"
-                    : "Pause credentials scroll"
+                  paused ? messages.resumeAria : messages.pauseAria
                 }
                 className="pressable cosmic-panel inline-flex h-11 items-center gap-2 rounded-full px-5 font-mono text-xs uppercase tracking-[0.14em] text-[#C7D0DF] hover:border-white/30 hover:text-[#F5F7FA]"
               >
@@ -250,7 +255,7 @@ export default function BeyondConsole({
                       className="h-3.5 w-3.5 text-[#93C5FD]"
                       aria-hidden="true"
                     />
-                    <span>Resume</span>
+                    <span>{messages.resumeLabel}</span>
                   </>
                 ) : (
                   <>
@@ -258,16 +263,16 @@ export default function BeyondConsole({
                       className="h-3.5 w-3.5 text-[#93C5FD]"
                       aria-hidden="true"
                     />
-                    <span>Pause</span>
+                    <span>{messages.pauseLabel}</span>
                   </>
                 )}
               </button>
 
               <Link
-                href="/certificates"
+                href={localePath("/certificates", locale)}
                 className="pressable cosmic-panel inline-flex h-11 items-center rounded-full px-6 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
               >
-                View all credentials
+                {messages.viewAllCredentials}
               </Link>
             </div>
           </div>
@@ -309,7 +314,7 @@ export default function BeyondConsole({
                   <div className="flex items-end justify-between border-t border-white/10 pt-4">
                     <div>
                       <span className="block font-mono text-[10px] uppercase tracking-wider text-[#8F9BB0]">
-                        Issued
+                        {messages.issuedLabel}
                       </span>
                       <span className="font-mono text-xs text-[#C7D0DF]">
                         {cert.issueDate}
@@ -325,7 +330,7 @@ export default function BeyondConsole({
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-[#C7D0DF] transition-colors hover:text-[#93C5FD]"
                         >
-                          <span>Verify</span>
+                          <span>{messages.verifyLabel}</span>
                           <FiExternalLink
                             className="h-3.5 w-3.5"
                             aria-hidden="true"
@@ -338,7 +343,7 @@ export default function BeyondConsole({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[#C7D0DF] transition-colors hover:text-[#93C5FD]"
                       >
-                        <span>PDF</span>
+                        <span>{messages.pdfLabel}</span>
                         <FiFileText
                           className="h-3.5 w-3.5"
                           aria-hidden="true"
@@ -359,15 +364,13 @@ export default function BeyondConsole({
           <div className="md:col-span-7">
             <div className="flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.18em] text-[#93C5FD]">
               <FiFileText className="h-4 w-4" aria-hidden="true" />
-              <span>Engineering Dossier</span>
+              <span>{messages.engineeringDossierLabel}</span>
             </div>
             <h3 className="mt-3 font-serif text-3xl italic text-[#F5F7FA] md:text-5xl">
-              Complete Curriculum Vitae in one PDF.
+              {messages.dossierTitle}
             </h3>
             <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#C7D0DF]">
-              Full career trajectory, core technical stack, Informatics
-              Engineering degree (GPA 3.83), and shipped systems across web,
-              mobile, games, and autonomous AI.
+              {messages.dossierParagraph}
             </p>
           </div>
 
@@ -379,7 +382,7 @@ export default function BeyondConsole({
               className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-white/35"
             >
               <FiExternalLink className="h-4 w-4" aria-hidden="true" />
-              <span>Preview PDF</span>
+              <span>{messages.previewPdf}</span>
             </a>
             <a
               href="/files/Saeful_Rohman_Curriculum_Vitae_Software_Engineer.pdf"
@@ -387,35 +390,35 @@ export default function BeyondConsole({
               className="pressable inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#F5F7FA] px-7 py-3 font-mono text-xs font-medium uppercase tracking-[0.15em] text-[#040507] hover:bg-[#93C5FD]"
             >
               <FiDownload className="h-4 w-4" aria-hidden="true" />
-              <span>Download CV</span>
+              <span>{messages.downloadCv}</span>
             </a>
           </div>
         </div>
 
         <div className="cosmic-panel w-full rounded-3xl p-8 md:p-14 xl:p-16">
-          <p className="label text-[#93C5FD]">Open Transmission</p>
+          <p className="label text-[#93C5FD]">{messages.openTransmissionLabel}</p>
           <h3 className="display-1 mt-4 max-w-5xl text-[clamp(3rem,7.8vw,6.8rem)] leading-[0.9]">
-            Ready to launch a new{" "}
-            <span className="not-italic text-[#93C5FD]">universe?</span>
+            {messages.ctaTitleBefore}{" "}
+            <span className="not-italic text-[#93C5FD]">
+              {messages.ctaTitleAccent}
+            </span>
           </h3>
           <div className="mt-10 grid grid-cols-1 items-end gap-8 md:grid-cols-12">
             <p className="max-w-2xl text-base leading-relaxed text-[#C7D0DF] md:col-span-7 md:text-lg">
-              Available for contract product builds, full-time software or AI
-              engineering roles, and ambitious technical collaborations. Expect
-              a clear reply within 48 hours.
+              {messages.ctaParagraph}
             </p>
             <div className="flex flex-wrap gap-3.5 md:col-span-5 md:justify-end">
               <a
-                href="/contact"
+                href={localePath("/contact", locale)}
                 className="pressable inline-flex min-h-[50px] items-center justify-center rounded-full bg-[#F5F7FA] px-8 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.15em] text-[#040507] hover:bg-[#93C5FD]"
               >
-                Send a project brief
+                {messages.sendBrief}
               </a>
               <a
-                href="/about"
+                href={localePath("/about", locale)}
                 className="pressable inline-flex min-h-[50px] items-center justify-center rounded-full border border-white/20 bg-white/[0.04] px-8 py-3.5 font-mono text-xs uppercase tracking-[0.15em] text-[#F5F7FA] hover:border-[#93C5FD]/60 hover:text-[#93C5FD]"
               >
-                Read full profile
+                {messages.readProfile}
               </a>
             </div>
           </div>

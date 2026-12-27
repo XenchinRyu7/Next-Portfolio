@@ -1,0 +1,13 @@
+---
+import WorkDetailPage from "@/views/WorkDetailPage.astro";
+import { getShowcaseProject } from "@/lib/project-api";
+
+const slug = Astro.params.slug ?? "";
+const project = await getShowcaseProject(slug);
+
+if (!project) {
+  return Astro.redirect("/404");
+}
+---
+
+<WorkDetailPage locale="id" slug={slug} project={project} />

@@ -3,6 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { FiArrowUpRight } from "react-icons/fi";
 import type { Project } from "@/data/projects";
+import type { Dictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
 import { formatTimeline } from "@/lib/project-api";
 
 /**
@@ -11,16 +13,17 @@ import { formatTimeline } from "@/lib/project-api";
  */
 export default function HorizonArtifacts({
   projects,
+  locale,
+  messages,
 }: {
   projects: Project[];
+  locale: Locale;
+  messages: Dictionary["horizon"];
 }) {
   if (!projects || projects.length === 0) {
     return (
       <div className="cosmic-panel rounded-3xl p-14 text-center">
-        <p className="text-lg text-[#C7D0DF]">
-          No project artifacts are currently indexed. Visit the full work archive
-          for updates.
-        </p>
+        <p className="text-lg text-[#C7D0DF]">{messages.noArtifacts}</p>
       </div>
     );
   }
@@ -32,14 +35,14 @@ export default function HorizonArtifacts({
     <div className="w-full space-y-8 xl:space-y-10">
       {/* Primary Flagship Widescreen Artifact */}
       <Link
-        href={`/work/${featured.slug}`}
+        href={localePath(`/work/${featured.slug}`, locale)}
         className="hover-lift cosmic-panel group grid w-full grid-cols-1 overflow-hidden rounded-3xl lg:grid-cols-12"
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#070A11] lg:col-span-7 lg:aspect-auto lg:min-h-[480px] lg:border-b-0 lg:border-r xl:min-h-[540px]">
           {featured.images?.[0] ? (
             <Image
               src={featured.images[0].url}
-              alt={featured.images[0].alt || `${featured.title} preview`}
+              alt={featured.images[0].alt || `${featured.title} ${messages.previewWord}`}
               fill
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
               sizes="(max-width: 1024px) 100vw, 60vw"
@@ -57,7 +60,7 @@ export default function HorizonArtifacts({
           />
           <div className="absolute left-6 top-6 flex flex-wrap items-center gap-2.5">
             <span className="rounded-full border border-[#93C5FD]/50 bg-[#05080F]/92 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#93C5FD]">
-              Artifact 01 · Flagship
+              {messages.flagship}
             </span>
             <span className="rounded-full border border-white/15 bg-[#05080F]/92 px-4 py-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#C7D0DF]">
               {featured.kind}
@@ -72,7 +75,8 @@ export default function HorizonArtifacts({
               {formatTimeline(
                 featured.startDate,
                 featured.endDate,
-                featured.status
+                featured.status,
+                locale
               )}
             </p>
             <h3 className="display-1 mt-4 text-4xl text-[#F5F7FA] transition-colors group-hover:text-[#93C5FD] md:text-6xl">
@@ -95,7 +99,7 @@ export default function HorizonArtifacts({
           </div>
 
           <div className="mt-10 flex items-center justify-between border-t border-white/10 pt-6 font-mono text-xs uppercase tracking-[0.18em] text-[#F5F7FA]">
-            <span>Inspect full case study</span>
+            <span>{messages.inspect}</span>
             <FiArrowUpRight
               aria-hidden="true"
               className="h-5 w-5 text-[#93C5FD] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -110,14 +114,14 @@ export default function HorizonArtifacts({
           {secondary.map((project, i) => (
             <Link
               key={project.slug}
-              href={`/work/${project.slug}`}
+              href={localePath(`/work/${project.slug}`, locale)}
               className="hover-lift cosmic-panel group flex flex-col overflow-hidden rounded-3xl"
             >
               <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-white/10 bg-[#070A11]">
                 {project.images?.[0] ? (
                   <Image
                     src={project.images[0].url}
-                    alt={project.images[0].alt || `${project.title} preview`}
+                    alt={project.images[0].alt || `${project.title} ${messages.previewWord}`}
                     fill
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                     sizes="(max-width: 768px) 100vw, 33vw"
@@ -125,7 +129,7 @@ export default function HorizonArtifacts({
                 ) : (
                   <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#0E1526] to-[#040507] p-8">
                     <span className="font-mono text-xs text-[#8F9BB0]">
-                      Artifact 0{i + 2} · {project.kind}
+                      {messages.artifactWord} 0{i + 2} · {project.kind}
                     </span>
                   </div>
                 )}
@@ -144,7 +148,8 @@ export default function HorizonArtifacts({
                     {formatTimeline(
                       project.startDate,
                       project.endDate,
-                      project.status
+                      project.status,
+                      locale
                     )}
                   </p>
                   <h3 className="mt-3 font-serif text-3xl italic leading-tight text-[#F5F7FA] transition-colors group-hover:text-[#93C5FD] xl:text-4xl">

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import type * as THREE_NS from "three";
 import { FiPause, FiPlay } from "react-icons/fi";
+import type { Dictionary } from "@/i18n";
 import {
   cosmicState,
   GALAXY_CENTERS,
@@ -87,7 +88,11 @@ function whenIdle(): Promise<void> {
   });
 }
 
-export default function CosmicStage() {
+export default function CosmicStage({
+  messages,
+}: {
+  messages: Dictionary["stage"];
+}) {
   const mountRef = useRef<HTMLDivElement>(null);
   const wakeRef = useRef<() => void>(() => {});
   const [paused, setPaused] = useState(false);
@@ -620,18 +625,18 @@ export default function CosmicStage() {
         type="button"
         onClick={togglePause}
         aria-pressed={paused}
-        aria-label={paused ? "Resume 3D cosmos simulation" : "Pause 3D cosmos simulation"}
+        aria-label={paused ? messages.resumeAria : messages.pauseAria}
         className="pressable fixed bottom-4 right-5 z-30 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/15 bg-[#05080F]/94 px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F7FA] hover:border-[#93C5FD]/60 md:bottom-6 md:right-10"
       >
         {paused ? (
           <>
             <FiPlay className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-            <span>Play 3D</span>
+            <span>{messages.playLabel}</span>
           </>
         ) : (
           <>
             <FiPause className="h-3.5 w-3.5 text-[#93C5FD]" aria-hidden="true" />
-            <span>Pause 3D</span>
+            <span>{messages.pauseLabel}</span>
           </>
         )}
       </button>
